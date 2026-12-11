@@ -1,0 +1,20 @@
+import { useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Pressable } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { useAuth } from '../features/auth/AuthContext';
+import { colors } from '../theme';
+export default function LogoutButton() {
+ const { signOut } = useAuth();
+ const [busy, setBusy] = useState(false);
+ const pending = useRef(false);
+ async function logout() {
+  if (pending.current) return;
+  pending.current = true; setBusy(true);
+  try { await signOut(); }
+  catch (error) { Alert.alert('Logout failed', error instanceof Error ? error.message : 'Please retry.'); }
+  finally { pending.current = false; setBusy(false); }
+ }
+ return <Pressable accessibilityRole="button" accessibilityLabel="Log out" disabled={busy} onPress={() => Alert.alert('Leave Orbit?', 'You will need to sign in again.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Log out', style: 'destructive', onPress: () => void logout() }])} style={{ width: 48, height: 48, justifyContent: 'center', alignItems: 'center' }}>
+  {busy ? <ActivityIndicator color={colors.secondary} /> : <Feather name="log-out" size={22} color={colors.text} />}
+ </Pressable>;
+}
