@@ -15,7 +15,10 @@ test('card presents article content and invokes its navigation callback', () => 
   const card = SpaceCard({ item, onPress: () => navigate('Details', { id: item.id }) });
   const content = textContent(card);
   for (const expected of ['Orbiting Earth', 'Science Desk', 'A real discovery.', '12 Dec 2026']) expect(content).toContain(expected);
-  card.props.onPress();
+  const children = card.props.children as ReactNode[];
+  const story = children[0];
+  if (!isValidElement<{ onPress: () => void }>(story)) throw new Error('Article action missing');
+  story.props.onPress();
   expect(navigate).toHaveBeenCalledWith('Details', { id: 42 });
 });
 

@@ -6,6 +6,7 @@ import type { HomeStackParamList } from '../../../navigation/types';
 import { useAppSelector } from '../../../store/hooks';
 import { selectAuthUser } from '../../auth/authSlice';
 import SpaceCard from '../../../components/SpaceCard';
+import FavouritesStatus from '../../favourites/components/FavouritesStatus';
 import AppButton from '../../../components/AppButton';
 import ArticleState from '../components/ArticleState';
 import { ARTICLE_PAGE_SIZE, useGetArticlesQuery } from '../services/spaceAPI';
@@ -27,6 +28,7 @@ export default function HomeScreen({ navigation }: NativeStackScreenProps<HomeSt
         <Text style={ui.label}>YOUR DAILY PERSPECTIVE</Text>
         <Text style={ui.title}>Stay curious,{'\n'}{user?.firstName || 'explorer'}.</Text>
         <Text style={ui.body}>A little closer to the extraordinary.</Text>
+        <FavouritesStatus />
         <Text style={ui.heading}>{offset === 0 ? 'Latest from space' : 'More discoveries'}</Text>
         {data && isError && <ArticleState title="Could not refresh" message="Your loaded stories are still available. Try again when connected." onRetry={() => { void refetch(); }} />}
       </View>}
