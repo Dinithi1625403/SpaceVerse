@@ -1,0 +1,53 @@
+import { useState } from 'react';
+import { Alert, Image, Modal, Pressable, Text, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import AppButton from '../../../components/AppButton';
+import { useAppDispatch, useAppSelector } from '../../../store/hooks';
+import { colors, radius, spacing, ui } from '../../../theme';
+import { selectArticlePhotos } from '../selectors';
+import { changeJournal } from '../services/journalActions';
+import { resolvePhotoUri } from '../services/photoStorage';
+import { ACCOUNT_PHOTO_LIMIT, PHOTO_LIMIT, type JournalTarget, type PhotoAttachment } from '../types';
+
+function PhotoTile({ photo, target, editable, busy, onPreview }: { photo: PhotoAttachment; target: JournalTarget; editable: boolean; busy: boolean; onPreview: (uri: string) => void }) {
+  const dispatch = useAppDispatch();
+  const [broken, setBroken] = useState(false);
+  const uri = resolvePhotoUri(target.userId, target.articleId, photo);
+  return <View style={{ width: '47%', gap: spacing.sm }}>
+    <Pressable accessibilityRole="button" accessibilityLabel="Preview personal photograph" disabled={!uri || broken} onPress={() => { if (uri) onPreview(uri); }} style={{ minHeight: 120, borderRadius: radius.sm, overflow: 'hidden', backgroundColor: colors.elevated, justifyContent: 'center' }}>
+      {uri && !broken ? <Image source={{ uri }} style={{ width: '100%', height: 130 }} onError={() => setBroken(true)} accessibilityLabel="Personal photograph" /> : <View style={{ padding: spacing.md, gap: spacing.sm }}><Feather name="image" size={24} color={colors.muted} /><Text style={ui.body}>Photo unavailable. Remove it and attach a new copy.</Text></View>}
+    </Pressable>
+    {editable && <AppButton title="Remove photo" secondary disabled={busy} onPress={() => Alert.alert('Remove photograph?', 'Only Orbit\'s copy will be removed. The original in your gallery will stay.', [
+      { text: 'Cancel', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: () => { void dispatch(changeJournal({ ...target, kind: 'removePhoto', photoId: photo.id })); } },
+    ])} />}
+  </View>;
+}
+export default function PhotoAttachments({ target, editable }: { target: JournalTarget; editable: boolean }) {
+  const dispatch = useAppDispatch();
+  const photos = useAppSelector((state) => selectArticlePhotos(state, target.articleId));
+  const busy = useAppSelector((state) => state.journal.busy);
+  const total = useAppSelector((state) => Object.values(state.journal.entries).reduce((sum, entry) => sum + entry.photos.length, 0));
+  const [preview, setPreview] = useState<string>();
+  const [previewError, setPreviewError] = useState(false);
+  const disabled = busy || photos.length >= PHOTO_LIMIT || total >= ACCOUNT_PHOTO_LIMIT;
+  return <View style={ui.panel}>
+    <Text style={ui.heading}>My Photos</Text>
+    <Text style={ui.body}>{photos.length}/{PHOTO_LIMIT} photographs - {total}/{ACCOUNT_PHOTO_LIMIT} across this account</Text>
+    <Text style={ui.body}>Up to four JPG, PNG or WebP photos per article, 8 MB each. Remove a photo to replace it.</Text>
+    {photos.length === 0 && <Text style={ui.body}>Capture a moment or choose a photograph that connects you to this discovery.</Text>}
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
+      {photos.map((photo) => <PhotoTile key={photo.id} photo={photo} target={target} editable={editable} busy={busy} onPreview={(uri) => { setPreviewError(false); setPreview(uri); }} />)}
+    </View>
+    {editable && <>
+      <AppButton title="Camera" disabled={disabled} onPress={() => { void dispatch(changeJournal({ ...target, kind: 'addPhoto', source: 'camera' })); }} />
+      <AppButton title="Gallery" secondary disabled={disabled} onPress={() => { void dispatch(changeJournal({ ...target, kind: 'addPhoto', source: 'gallery' })); }} />
+    </>}
+    <Modal visible={!!preview} transparent={false} animationType="fade" onRequestClose={() => setPreview(undefined)}>
+      <View style={[ui.screen, { padding: spacing.lg, paddingTop: spacing.xxl, gap: spacing.md }]}>
+        {previewError && <Text style={ui.body}>This photograph is unavailable or damaged. Close the preview and attach a new copy.</Text>}
+        {preview && !previewError && <Image source={{ uri: preview }} onError={() => setPreviewError(true)} resizeMode="contain" style={{ flex: 1 }} accessibilityLabel="Full-size personal photograph" />}
+        <AppButton title="Close photograph" onPress={() => setPreview(undefined)} />
+      </View>
+    </Modal>
+  </View>;
+}
