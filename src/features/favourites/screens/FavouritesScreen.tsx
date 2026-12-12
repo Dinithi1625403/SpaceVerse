@@ -10,6 +10,9 @@ import SpaceCard from '../../../components/SpaceCard';
 import { useAppSelector } from '../../../store/hooks';
 import { colors, spacing, ui } from '../../../theme';
 import { selectAllFavourites, selectFavouritesCount, selectFavouritesReady } from '../favouritesSlice';
+import JournalPreview from '../../journal/components/JournalPreview';
+import JournalStatus from '../../journal/components/JournalStatus';
+import RetainedJournal from '../../journal/components/RetainedJournal';
 import FavouritesStatus from '../components/FavouritesStatus';
 
 type Props = CompositeScreenProps<NativeStackScreenProps<FavouritesStackParamList, 'FavouritesList'>, BottomTabScreenProps<MainTabParamList, 'Favourites'>>;
@@ -28,8 +31,10 @@ export default function FavouritesScreen({ navigation }: Props) {
         <Text style={ui.title}>My Favourites</Text>
         {ready && <Text style={ui.body}>{count} saved {count === 1 ? 'article' : 'articles'}</Text>}
         <FavouritesStatus />
+        <JournalStatus />
       </View>}
-      renderItem={({ item }) => <SpaceCard item={item} onPress={() => navigation.navigate('Details', { id: item.id })} />}
+      renderItem={({ item }) => <View style={{ gap: spacing.sm }}><SpaceCard item={item} onPress={() => navigation.navigate('Details', { id: item.id })} /><JournalPreview articleId={item.id} onPress={() => navigation.navigate('Details', { id: item.id })} /></View>}
+      ListFooterComponent={<RetainedJournal onOpen={(id) => navigation.navigate('Details', { id })} />}
       ListEmptyComponent={ready ? <View style={[ui.panel, { alignItems: 'center' }]}>
         <Feather name="heart" size={48} color={colors.secondary} />
         <Text style={ui.heading}>Keep a little wonder</Text>
