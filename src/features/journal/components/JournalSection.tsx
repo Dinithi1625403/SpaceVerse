@@ -1,22 +1,33 @@
 import { Text, View } from 'react-native';
 import { useAppSelector } from '../../../store/hooks';
 import { spacing, useTheme } from '../../../theme';
+import type { SpaceArticle } from '../../discovery/types/article';
 import { selectIsFavourite } from '../../favourites/favouritesSlice';
+import FavouritesStatus from '../../favourites/components/FavouritesStatus';
+import FavouriteButton from '../../../components/FavouriteButton';
 import NoteEditor from './NoteEditor';
 import PhotoAttachments from './PhotoAttachments';
 import JournalStatus from './JournalStatus';
 
-export default function JournalSection({ articleId }: { articleId: number }) {
- const { ui } = useTheme();
+export default function JournalSection({ articleId, article }: { articleId: number; article?: SpaceArticle }) {
+  const { ui } = useTheme();
   const userId = useAppSelector((state) => state.journal.userId);
   const version = useAppSelector((state) => state.journal.version);
-  const ready = useAppSelector((state) => state.journal.hydration === 'ready' && state.favourites.hydration === 'ready');
+  const favouritesReady = useAppSelector((state) => state.favourites.hydration === 'ready');
+  const journalReady = useAppSelector((state) => state.journal.hydration === 'ready');
   const saved = useAppSelector((state) => selectIsFavourite(state, articleId));
   const target = userId !== null ? { userId, version, articleId } : null;
   return <View style={{ gap: spacing.md }}>
+    <Text style={ui.heading}>Personal Notes & Photos</Text>
     <JournalStatus />
-    {!saved && <View style={ui.panel}><Text style={ui.heading}>Make this discovery yours</Text><Text style={ui.body}>Save this article to favourites before adding or editing notes and photographs. Removing a favourite keeps its journal content.</Text></View>}
-    {ready && target && <>
+    {!favouritesReady && <FavouritesStatus />}
+    {favouritesReady && !saved && <View style={ui.panel}>
+      <Text style={ui.heading}>Save article to add notes and photos</Text>
+      <Text style={ui.body}>Your existing personal content is retained when you remove a favourite.</Text>
+      {article && <FavouriteButton article={article} />}
+    </View>}
+    {!journalReady && <Text style={ui.body}>Your editor and photos will appear here after your personal journal is restored. If restoration fails, use Retry journal above.</Text>}
+    {journalReady && favouritesReady && target && <>
       <NoteEditor key={`note-${userId}-${version}-${articleId}`} target={target} editable={saved} />
       <PhotoAttachments key={`photos-${userId}-${version}-${articleId}`} target={target} editable={saved} />
     </>}

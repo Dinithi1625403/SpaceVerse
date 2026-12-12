@@ -16,7 +16,7 @@ export default function NoteEditor({ target, editable }: { target: JournalTarget
   const busy = useAppSelector((state) => state.journal.busy);
   const active = useAppSelector((state) => matchesJournalSession(state, target));
   const [draft, setDraft] = useState(note);
-  const [editing, setEditing] = useState(!note);
+  const [editing, setEditing] = useState(true);
   const [feedback, setFeedback] = useState('');
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
@@ -45,7 +45,7 @@ export default function NoteEditor({ target, editable }: { target: JournalTarget
     else discard();
   }
   return <View style={ui.panel}>
-    <Text style={ui.heading}>My Personal Note</Text>
+    <Text style={ui.heading}>Personal Notes</Text>
     {editable && editing ? <>
       <TextInput
         accessibilityLabel="Personal note"

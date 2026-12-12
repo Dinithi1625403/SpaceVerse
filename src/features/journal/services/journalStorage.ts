@@ -39,8 +39,15 @@ export function validateJournal(value: unknown, userId: number): JournalEntries 
 export const journalStorage: JournalStorage = {
   async load(userId) {
     let raw: string | null;
-    try { raw = await AsyncStorage.getItem(journalKey(userId)); }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      raw = await Promise.race([
+        AsyncStorage.getItem(journalKey(userId)),
+        new Promise<never>((_resolve, reject) => { timer = setTimeout(() => reject(new Error('Journal read timed out')), 10000); }),
+      ]);
+    }
     catch { throw new Error('Could not read your personal journal. Please retry.'); }
+    finally { clearTimeout(timer); }
     if (raw === null) return {};
     let value: unknown;
     try { value = JSON.parse(raw); }

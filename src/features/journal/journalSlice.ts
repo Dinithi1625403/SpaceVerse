@@ -30,6 +30,9 @@ const journalSlice = createSlice({
       state.hydration = 'error';
       state.error = payload.message;
     },
+    journalCleanupFinished(state, { payload }: PayloadAction<Session & { warning: string | null }>) {
+      if (same(state, payload) && state.hydration === 'ready') state.warning = payload.warning;
+    },
     clearActiveJournal(state) { return { ...initialState, version: state.version + 1 }; },
   },
   extraReducers: (builder) => {
@@ -60,5 +63,5 @@ const journalSlice = createSlice({
     });
   },
 });
-export const { requestJournalHydration, restoreJournal, journalHydrationFailed, clearActiveJournal } = journalSlice.actions;
+export const { requestJournalHydration, restoreJournal, journalHydrationFailed, journalCleanupFinished, clearActiveJournal } = journalSlice.actions;
 export default journalSlice.reducer;
