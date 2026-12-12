@@ -1,5 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { SpaceArticle } from '../../discovery/types/article';
+interface SpaceArticle {
+  id: number;
+  title?: string | null;
+  summary?: string | null;
+  image_url?: string | null;
+  url?: string | null;
+  news_site?: string | null;
+  published_at?: string | null;
+}
 
 export interface FavouritesStorage {
   load: (userId: number) => Promise<SpaceArticle[]>;
