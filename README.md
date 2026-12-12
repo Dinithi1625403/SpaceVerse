@@ -2,7 +2,7 @@
 
 IN3210 Mobile Applications Development, Assignment 2. Assigned domain: **2 ? Space & Science**. Assigned twist: **4 ? Personal Notes & Photos** (pending).
 
-Orbit now covers Lessons 01–08: Redux authentication and live Spaceflight News API discovery with RTK Query. See the Lesson 08 section for current architecture, verification and remaining work.
+Orbit now covers Lessons 01-09: Redux authentication, live RTK Query discovery and user-specific persistent favourites. See Lesson 09 below for current architecture, checks and remaining work.
 
 ## Run
 
@@ -25,7 +25,7 @@ Expo 58, React Native 0.88, React 19, TypeScript, React Navigation 7 native stac
 
 - `src/features/auth`: screens, authSlice, session services, API, secure storage, types, pure validation and tests.
 - `src/features/discovery`: typed API services, article utilities/components/tests and Home/Details screens.
-- `src/features/favourites`: honest empty state; no persistence yet.
+- `src/features/favourites`: typed favourites state, account-specific AsyncStorage persistence, hydration/status UI and saved articles screen.
 - `src/store`: configureStore, inferred RootState/AppDispatch and typed Redux hooks.
 - `src/navigation`: typed route lists and navigators.
 - `src/components`: reusable controls, auth layout, loading, logout and SpaceCard.
@@ -64,7 +64,7 @@ Rewrite these explanations in your own words after reviewing the code.
 - Kept UI, validation, HTTP and token storage separate so each responsibility is understandable and service logic is testable.
 - Redux Toolkit now owns the shared authenticated profile. AuthContext was removed. Authentication status is derived from the presence of the user, avoiding contradictory flags. Async session services finish secure storage work before components dispatch pure profile actions.
 - Do not remove a potentially valid token when the network is unavailable. Only explicit authentication failures trigger removal.
-- Do not claim favourites or registration persistence. Future features are labelled as pending.
+- Favourites persist locally per account. DummyJSON registration remains simulated; notes/photos and bonus features are pending.
 - The scoped lint exception in RootNavigator documents startup synchronization with secure storage and the server; state updates happen after asynchronous work.
 
 ## Checks
@@ -123,7 +123,7 @@ The audit connects and completes the existing foundations without rebuilding the
 
 ## Remaining assignment work and limitations
 
-Pending: real Spaceflight News API with RTK Query, persistent favourites, personal notes, camera/gallery attachments and bonus features. No fake implementations are included. Token refresh is not implemented; expired sessions require login. SecureStore targets Android/iOS; browser authentication is not implemented. No physical device, emulator or interactive UI validation was performed during this audit.
+Current pending work: personal notes, camera/gallery attachments and bonus features. Live RTK Query news and persistent favourites are complete. No fake implementations are included. Token refresh is not implemented; expired sessions require login. SecureStore targets Android/iOS; browser authentication is not implemented. No physical device, emulator or interactive UI validation was performed during this audit.
 
 ## Image credits and rights
 
@@ -367,3 +367,145 @@ Existing files modified: src/store/store.ts, src/features/auth/authSlice.ts (sel
 Requested lesson commits group API/store/dependency setup, live discovery UI, focused tests, and documentation. No push or history rewrite is performed; use `git log --oneline` for their generated hashes.
 
 References reviewed: [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/), [Expo Asset](https://docs.expo.dev/versions/v58.0.0/sdk/asset/), [RTK Query createApi](https://redux-toolkit.js.org/rtk-query/api/createApi), [FlatList](https://reactnative.dev/docs/flatlist) and [Linking](https://reactnative.dev/docs/linking).
+
+## Lesson 09: persistent favourites - 12 December 2026
+
+This section is the current status and supersedes historical pending-favourites statements in earlier lesson reports.
+
+### Initial audit
+
+The project already had working Redux auth, RTK Query discovery, typed native-stack/tab navigation, centralized theme tokens, local NASA image fallback and 47 passing prior tests. The untracked favouritesSlice.ts was empty; FavouritesScreen was only a placeholder. AsyncStorage was not installed. There were no existing favourite actions, buttons or persistence lifecycle. Git had no staged changes. Pre-existing tsconfig.json, .vscode and debug.log work remains untouched and excluded from lesson commits.
+
+### Completed functionality and files
+
+Home cards, Details and the saved list share FavouriteButton. It reads saved status from Redux, uses an accessible 48-point heart control with Save/Saved text, and dispatches toggleFavourite. SpaceCard's article Pressable and heart footer are siblings inside a plain View, avoiding nested Pressables. Existing astronomy visuals, article metadata, API requests, refresh/pagination, auth and SecureStore are preserved. Details' notes/photos placeholder remains for the next lesson.
+
+FavouritesScreen now displays My Favourites, the saved count, real saved metadata and reusable cards in FlatList. Users can remove items through the same heart, open Details with only a numeric ID, or use Explore Articles in the empty state. A typed FavouritesStack keeps Details above its own saved list, so native Back returns to Favourites rather than unexpectedly moving to Home. NavigatorScreenParams types both nested tab stacks; CompositeScreenProps types the saved screen's local stack and parent-tab actions. Details accepts either stack's typed Details props without navigation type assertions.
+
+New/completed files:
+
+- `src/features/favourites/favouritesSlice.ts`: pure state/actions and selectors; completes the student's empty file.
+- `src/features/favourites/services/favouritesStorage.ts`: JSON validation, account keys, AsyncStorage reads/writes and useful errors.
+- `src/features/favourites/services/favouritesPersistence.ts`: app-lifetime Redux listener middleware and serialized storage queue.
+- `src/features/favourites/components/FavouritesStatus.tsx`: restoring, saving, read/write errors and retry controls.
+- `src/components/FavouriteButton.tsx`: shared accessible Redux heart control.
+- `src/navigation/FavouritesStack.tsx`: saved-list/detail stack.
+- Five test files: favouritesSlice.test.ts, services/favouritesStorage.test.ts, services/favouritesPersistence.test.ts, services/favouritesIntegration.test.ts and components/FavouriteButton.test.ts.
+
+Modified files: src/store/store.ts, src/components/SpaceCard.tsx, discovery HomeScreen.tsx and DetailsScreen.tsx, favourites FavouritesScreen.tsx, navigation types.ts and MainTabs.tsx, the existing discovery component test, package.json, package-lock.json, README.md and AI_USAGE.md. The existing card test retains its content/navigation assertions and now calls the article's inner action after the non-interactive wrapper was introduced.
+
+Dependency installed: `@react-native-async-storage/async-storage` **2.2.0**, selected by `npx expo install` for Expo SDK 58. No other application/test library was added. AsyncStorage is included in the SDK's Expo Go support; existing custom development builds need rebuilding to include newly added native modules. The installer still reports 22 moderate audit findings; no forced upgrades were applied.
+
+### Redux state and storage architecture
+
+The store now registers `auth`, `favourites` and `spaceApi`. Existing default middleware and RTK Query middleware are retained, with favourites listener middleware prepended. Tokens continue to live only in SecureStore. AsyncStorage contains only validated article metadata, under `@orbit/favourites/{userId}` using the stable authenticated numeric ID.
+
+The slice tracks the active owner, article array, hydration status, read/write errors, session version, current revision and saved revision. The version distinguishes account transitions and retries, including A -> B -> A. Revisions distinguish a current collection from an older write acknowledgement. Selectors expose the original article array, an ID membership boolean, a count and readiness; they avoid creating a fresh derived array on every selection. Buttons subscribe to booleans so an unrelated article toggle does not require every button to update.
+
+Reducers use IDs to prevent duplicates and provide addFavourite, removeFavourite, toggleFavourite, restoreFavourites and clearActiveFavourites actions. They contain no storage calls. Auth actions are also handled synchronously: a changed account clears visible data and starts loading, and logout clears active memory. Logout never deletes the account's stored collection. A profile update for the same account preserves its collection.
+
+The storage service uses JSON.stringify to save and JSON.parse into unknown to restore. It checks the array, positive integer article IDs and string/null optional fields, deduplicates IDs, and whitelists only display metadata. Missing storage returns an empty collection. Malformed JSON or invalid records produce a visible hydration error and retain the original stored bytes; hydration failure never silently replaces a saved collection with an empty array. Read and write failures have distinct Retry controls. Damaged data is not automatically deleted; retry only succeeds after the underlying problem is resolved or the account's stored data is repaired.
+
+### Pressing the heart: full data flow
+
+1. FavouriteButton receives the typed article and reads selectIsFavourite and selectFavouritesReady with typed Redux hooks.
+2. Before hydration succeeds, the native control is disabled and reducers also reject edits.
+3. A press dispatches toggleFavourite(article). The pure reducer uses Array.some to check the ID, then Array.filter to remove it or Immer-backed Array.push to add it. It increments revision.
+4. Redux immediately updates subscribed hearts and the Favourites list; no separate local saved-state flag exists.
+5. The persistence listener captures the account ID, session version, revision and immutable article snapshot, then queues a write.
+6. The storage service validates/whitelists metadata, converts it to JSON text and awaits AsyncStorage.setItem for the captured account key.
+7. Success acknowledges the saved revision only if the session still matches. Failure leaves the collection visible with a Retry saving control. A retry saves the latest current snapshot, not an obsolete failed array.
+
+### Restart and account restoration: full data flow
+
+1. The existing startup flow retrieves the token from SecureStore and verifies the session through DummyJSON.
+2. setAuthenticatedUser identifies the stable account. The favourites reducer immediately clears previous visible data, increments version and enters loading.
+3. Listener middleware queues AsyncStorage.getItem for that user's key. All storage jobs are ordered, including reads, so a relogin cannot overtake the same user's unfinished write.
+4. JSON is parsed, validated and deduplicated outside reducers.
+5. restoreFavourites is accepted only for the matching user/version while loading. It changes hydration to ready without marking restored data dirty or queuing an initial write.
+6. Saved cards appear and hearts become interactive. A failed restore shows Retry and keeps interactions disabled.
+
+Storage jobs use a promise queue. Every job captures its key and snapshot before awaiting. A failed job is caught so the queue can continue. Earlier jobs finish before later ones, preventing rapid toggles from persisting out of order. Late results from an obsolete account/session are ignored by reducer guards. Middleware belongs to the store rather than a screen effect, so navigating away/unmounting a screen does not cancel a pending write or create a second listener. Auth changes require no new component subscriptions or effects.
+
+### Beginner-friendly concepts in the actual code
+
+| Concept | Orbit example |
+| --- | --- |
+| AsyncStorage | favouritesStorage.ts reads/writes non-sensitive string values on the device asynchronously. It is unencrypted. |
+| Redux persistence | Listener middleware copies changed favourite metadata to storage; Redux itself is in-memory and does not survive restart. |
+| Hydration | Loading the authenticated account's saved JSON and restoring it into the favourites slice before allowing edits. |
+| JSON.stringify | Converts the metadata array to text for AsyncStorage.setItem. |
+| JSON.parse | Converts saved text back to a value; runtime validation checks it before use. |
+| Redux selectors | selectAllFavourites, selectIsFavourite, selectFavouritesCount and selectFavouritesReady read the shared state. |
+| Array.some | Determines whether an article ID is already saved. |
+| Array.filter | Produces the remaining collection when an ID is removed; restore also removes duplicate IDs. |
+| Array.push | Adds an article in createSlice's Immer draft while keeping previous Redux states immutable. |
+| Reusable components | FavouriteButton and SpaceCard give Home, Details and Favourites consistent behavior and presentation. |
+| Nested navigation | Favourites tab contains FavouritesList and Details in its own typed native stack. |
+| User-specific storage | Numeric auth user ID selects @orbit/favourites/1 versus @orbit/favourites/2. |
+| Race condition | A delayed old write/read can otherwise overwrite newer state or expose the wrong account. Queue ordering and version checks prevent this. |
+| Listener middleware | createFavouritesPersistence reacts to hydration transitions and favourite actions outside pure reducers. |
+| Redux vs AsyncStorage vs SecureStore | Redux drives live shared UI; AsyncStorage persists non-sensitive collections; SecureStore protects the authentication token. |
+
+### Evaluation practice
+
+1. **Why use AsyncStorage here?** Favourites are non-sensitive local metadata that should survive restarts.
+2. **Why keep tokens in SecureStore?** AsyncStorage is unencrypted and is not suitable for authentication secrets.
+3. **Does Redux automatically persist?** No; listener middleware explicitly writes the collection to storage.
+4. **What is hydration?** Restoring saved data into the active Redux state after the account is identified.
+5. **Why disable Save during hydration?** An edit to an empty initial array could overwrite the stored collection before it is read.
+6. **Why are there no storage calls in reducers?** Reducers must calculate state synchronously without side effects.
+7. **How do you prevent duplicates?** Array.some checks the unique numeric article ID before adding it.
+8. **How do you remove an article?** Array.filter keeps articles whose IDs differ from the selected ID.
+9. **Why can you call push in a reducer?** createSlice uses Immer drafts and produces immutable next state.
+10. **How do all hearts stay synchronized?** They select their status from one shared favourites slice and dispatch the same action.
+11. **Why is the heart outside the article Pressable?** Tapping it must not also trigger article navigation.
+12. **Why store metadata rather than IDs alone?** The saved list can show titles, source, summary and date without another list fetch.
+13. **How do you isolate accounts?** Storage keys contain the stable user ID and account changes clear active Redux data immediately.
+14. **Does logout erase saved favourites?** No; it clears in-memory state but leaves that user's stored collection.
+15. **What do stringify and parse do?** They convert between JavaScript data and storage text; parsed data still needs validation.
+16. **How are rapid toggles handled?** Immutable snapshots enter a serialized write queue in dispatch order.
+17. **Why queue reads too?** A same-account relogin must wait for its earlier queued writes before reading saved state.
+18. **What prevents a stale A -> B -> A result?** A session version, not user ID alone, guards hydration and save acknowledgements.
+19. **What happens when storage fails?** Read failure blocks editing and shows restore Retry; write failure retains visible data and offers Retry saving.
+20. **How does Details navigation work from Favourites?** The local typed stack receives Details { id }, and Details independently uses RTK Query.
+21. **What is available offline?** Hydrated saved metadata and the bundled fallback image; fresh details and remote images are not guaranteed offline.
+22. **How will notes/photos fit later?** User ID and article ID already identify a saved item; a later lesson can associate separate note/photo records with them.
+
+### Actual checks and test limits
+
+| Check | Result on 12 December 2026 |
+| --- | --- |
+| npm run typecheck | Passed |
+| npm run lint | Passed, no errors or warnings |
+| npm test -- --watch=false --runInBand | 13 suites, 76 tests passed; all 47 prior tests preserved |
+| npx expo-doctor | 20/20 checks passed |
+
+The 29 new tests cover reducer initialization/actions/duplicates/selectors, metadata restoration, invalid/missing storage, JSON read/write failures, account keys, pre-hydration edit protection, initial overwrite prevention, serialized rapid toggles, stale account results, logout/relogin ordering, retry, captured-account writes, a new-store restart through mocked AsyncStorage, shared button states and sibling press controls.
+
+These are automated reducer/service/integration tests and static element checks with mocked native storage/hooks. They do not prove actual encrypted/native storage, touch propagation, navigation rendering, image decoding or physical restart behavior. No physical-device/emulator interaction or fresh live HTTP verification was performed in this lesson. Previous API/auth network checks remain historical. No Git push is performed.
+
+### Known limitations and device checklist
+
+AsyncStorage is local to the installation, not a server backup or cross-device sync. Storage failure leaves unsaved changes in memory; retry successfully before closing/logging out to ensure those changes survive. The app cannot finish pending JavaScript writes after the operating system kills its process. Remote publisher images and fresh Details requests need network or an already available runtime cache; ArticleImage shows the bundled Saturn fallback when loading fails. The existing authentication startup still verifies the token remotely, so a cold start offline can stop at session Retry even though favourites remain on disk. This lesson preserves that auth contract.
+
+On Android and iOS where available:
+
+- [ ] Log in, load real news, save from Home and confirm Saved in Details and Favourites.
+- [ ] Open Details from Favourites and use native/hardware Back to return to the saved list.
+- [ ] Remove from Details; confirm Home's heart and the saved list update immediately.
+- [ ] Save multiple stories, wait for Saving to finish, restart, and check restoration.
+- [ ] Logout and log back in to the same user; verify the collection returns.
+- [ ] Login to a different user; verify an isolated collection and no previous-account flash.
+- [ ] Toggle rapidly, wait for saving, restart, and confirm the final selected state.
+- [ ] Remove every item; check count, empty heart illustration and Explore Articles.
+- [ ] Test offline while authenticated: saved metadata remains, failed remote images use the local fallback, fresh details may fail with Retry.
+- [ ] Simulate storage read/write errors and verify disabled hearts, useful errors and retry recovery.
+- [ ] Verify authentication, simulated registration, logout, API refresh/pagination and both tabs still work.
+- [ ] Review screen readers, 48-point hearts, long titles, large text, safe areas and tablet widths.
+
+Remaining assignment work: Personal Notes editor, camera/gallery integration, persistent photo attachments, optional persistent theme/bonus features and device verification. No note/photo UI or fake functionality was added in this lesson.
+
+References reviewed: [Expo SDK 58 AsyncStorage](https://docs.expo.dev/versions/v58.0.0/sdk/async-storage/), [Redux listener middleware](https://redux-toolkit.js.org/api/createListenerMiddleware) and [React Navigation nesting](https://reactnavigation.org/docs/nesting-navigators/).
+
+Lesson 09 feature commits: `2b928a6` (account persistence/hydration), `800d428` (shared hearts, saved UI and typed navigation), `73993c2` (29 new tests). The accompanying documentation commit records this report and AI usage. No push was performed.
