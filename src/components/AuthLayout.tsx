@@ -17,7 +17,7 @@ export default function AuthLayout({ title, subtitle, children }: { title: strin
      <Image source={require('../../assets/images/saturn.jpg')} style={StyleSheet.absoluteFill} resizeMode="cover" accessible={false} />
      <View style={[styles.overlay, { backgroundColor: colors.overlay, backgroundImage: colors.imageGradient }]}>
       <Text style={[ui.label, { color: colors.imageAccent }]}>SPACE. SCIENCE. POSSIBILITY.</Text>
-      <Text style={[ui.title, { color: colors.onImage }]}>Explore beyond{'\n'}the ordinary.</Text>
+      <Text style={[ui.title, { color: colors.onImage }]}>Discover the universe.</Text><Text style={[ui.body, { color: colors.onImage }]}>Capture your thoughts.</Text>
      </View>
     </View>
     <View style={[ui.panel, { gap: spacing.md }]}>
