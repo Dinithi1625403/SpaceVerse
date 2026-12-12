@@ -2,7 +2,7 @@
 
 IN3210 Mobile Applications Development, Assignment 2. Assigned domain: **2 ? Space & Science**. Assigned twist: **4 ? Personal Notes & Photos** (pending).
 
-Orbit now covers Lessons 01-09: Redux authentication, live RTK Query discovery and user-specific persistent favourites. See Lesson 09 below for current architecture, checks and remaining work.
+Orbit now covers authentication, live RTK Query discovery, persistent favourites and the compulsory Personal Notes & Photos feature. See the Personal Notes & Photos section below for the current implementation, checks and device checklist.
 
 ## Run
 
@@ -26,6 +26,7 @@ Expo 58, React Native 0.88, React 19, TypeScript, React Navigation 7 native stac
 - `src/features/auth`: screens, authSlice, session services, API, secure storage, types, pure validation and tests.
 - `src/features/discovery`: typed API services, article utilities/components/tests and Home/Details screens.
 - `src/features/favourites`: typed favourites state, account-specific AsyncStorage persistence, hydration/status UI and saved articles screen.
+- `src/features/journal`: typed personal notes/photos, account-scoped metadata, persistent image files, transactional commands, UI and tests.
 - `src/store`: configureStore, inferred RootState/AppDispatch and typed Redux hooks.
 - `src/navigation`: typed route lists and navigators.
 - `src/components`: reusable controls, auth layout, loading, logout and SpaceCard.
@@ -123,7 +124,7 @@ The audit connects and completes the existing foundations without rebuilding the
 
 ## Remaining assignment work and limitations
 
-Current pending work: personal notes, camera/gallery attachments and bonus features. Live RTK Query news and persistent favourites are complete. No fake implementations are included. Token refresh is not implemented; expired sessions require login. SecureStore targets Android/iOS; browser authentication is not implemented. No physical device, emulator or interactive UI validation was performed during this audit.
+Current pending work: device verification, optional theme/bonus features and any remaining submission/rubric items. Live news, favourites and Personal Notes & Photos are implemented. No fake implementations are included. Token refresh is not implemented; expired sessions require login. SecureStore targets Android/iOS; browser authentication is not implemented. No physical device, emulator or interactive UI validation was performed during this audit.
 
 ## Image credits and rights
 
@@ -509,3 +510,158 @@ Remaining assignment work: Personal Notes editor, camera/gallery integration, pe
 References reviewed: [Expo SDK 58 AsyncStorage](https://docs.expo.dev/versions/v58.0.0/sdk/async-storage/), [Redux listener middleware](https://redux-toolkit.js.org/api/createListenerMiddleware) and [React Navigation nesting](https://reactnavigation.org/docs/nesting-navigators/).
 
 Lesson 09 feature commits: `2b928a6` (account persistence/hydration), `800d428` (shared hearts, saved UI and typed navigation), `73993c2` (29 new tests). The accompanying documentation commit records this report and AI usage. No push was performed.
+
+## Personal Notes & Photos - 12 December 2026
+
+This is the current implementation report; it supersedes earlier lesson statements that the compulsory twist is pending.
+
+### Audit findings and completed scope
+
+The existing auth, Redux hooks/store, RTK Query, favourites persistence, typed navigation, theme and discovery screens were retained. No journal code or assignment PDF was found in the repository. There were 76 existing tests. Before AI edits, package.json/package-lock.json already contained the student's uncommitted SDK-compatible expo-image-picker ~58.0.10 and expo-file-system ~58.0.18 dependencies, and both were installed. AI reused them without reinstalling or upgrading them. Existing AsyncStorage 2.2.0 and Redux Toolkit are reused. The dependency changes are included in the feature commit with this provenance documented.
+
+Problems addressed: Details previously depended on the live detail request to show personal content; it now falls back to saved article metadata (or retained journal title). Temporary picker files are copied to persistent app documents. Journal metadata is validated and account-scoped. Saves wait for successful storage, asynchronous operations capture article/account/version, and file cleanup is coordinated with metadata. The camera config plugin supplies purpose strings and disables the unrelated microphone permission.
+
+Completed: note creation/edit/save/delete, 1,000-character limit, whitespace validation, local drafts and saved Redux state, delete/discard confirmations, save feedback, draft navigation protection, keyboard avoidance, camera/gallery selection, permission/settings handling, persistent photo copies, multiple-image thumbnails, full-size preview, individual removal, damaged/missing-file fallback, journal indicators in Favourites, offline saved-article fallback, safe hydration/account isolation and retained-journal management.
+
+### Files and architecture
+
+Created under `src/features/journal`:
+
+- `types.ts`: JournalEntry, PhotoAttachment, Record-based JournalEntries, target/session types, validation and limits.
+- `journalSlice.ts`, `selectors.ts`: pure committed journal state, hydration, async command lifecycle and typed selectors.
+- `services/journalStorage.ts`: JSON validation and AsyncStorage metadata.
+- `services/journalServices.ts`: injectable services and one serialized journal queue.
+- `services/journalActions.ts`: typed async save/delete/attach/remove/cleanup commands.
+- `services/journalPersistence.ts`: account-driven hydration listener using that same queue.
+- `services/photoPicker.ts`: camera permissions, single image-only system picker and asset validation.
+- `services/photoPaths.ts`, `services/photoStorage.ts`: restricted relative paths, document copies, existence checks and safe cleanup.
+- `components/NoteEditor.tsx`, `PhotoAttachments.tsx`, `JournalPreview.tsx`, `JournalSection.tsx`, `JournalStatus.tsx`, `RetainedJournal.tsx`: reusable journal UI.
+- Four test files in services: journalStorage.test.ts, journalIntegration.test.ts, photoPicker.test.ts and photoStorage.test.ts.
+
+Modified: src/store/store.ts, discovery/screens/DetailsScreen.tsx, favourites/screens/FavouritesScreen.tsx, favourites/components/FavouriteButton.test.ts (adds the new RootState field), app.json, package.json/package-lock.json (the pre-existing dependency additions), README.md and AI_USAGE.md. Pre-existing tsconfig.json, .vscode and debug.log work is left unchanged and excluded from commits. Authentication services, reducers and tokens are unchanged. Navigation retains typed React Navigation as specifically requested for this existing application.
+
+The store now has `auth`, `favourites`, `journal` and `spaceApi` reducers. Favourites keep their existing optimistic persistence behavior. Journal mutations deliberately use a different commit policy: a typed async thunk validates and persists the intended entry before dispatching its successful completion to the slice. This ensures a visible saved note or photo means its metadata save actually succeeded. Both use account versions and serialized queues; journal adds file coordination. Pure journal reducers never call AsyncStorage, ImagePicker, FileSystem or a clock.
+
+JournalEntry contains articleId, title, note, photos and updatedAt. PhotoAttachment contains id, **relative path** and createdAt, rather than a temporary or installation-specific absolute URI. State is `Record<number, JournalEntry>` within one active account. User ID is in the active state, AsyncStorage key and file path. There is no Base64 image data in Redux or AsyncStorage.
+
+### Persistence, permissions and storage policy
+
+Metadata key: `@orbit/journal/{userId}`. File location: `Paths.document/orbit-photos/user-{userId}/article-{articleId}/{photoId}.{jpg|png|webp}`. SDK 58's modern `File`, `Directory` and `Paths` APIs are used, including awaited copy/delete; deprecated legacy file APIs are not used. File references are resolved against the current document directory, which avoids persisting an old app-container absolute path.
+
+Limits: 1,000 note characters, four photographs per article, 40 photographs per account, 8 MB per image and 100 journal entries per account. These limits, retained-entry management and orphan cleanup bound storage growth. Picker quality is 0.75; PNG compression and output size remain platform-dependent, so the actual copied file size is also checked. Users replace a photo by removing it and selecting another. Supported attachments are JPG/JPEG, PNG and WebP; unsupported output, missing assets and oversized files have visible errors. Only one picker/operation runs at a time, and relevant controls are disabled while processing.
+
+Camera checks existing permission, requests it when asking again is possible, and reports denial without crashing. Permanent denial offers Open Settings; opening Settings errors are also shown. Gallery uses image-only system selection without asking for broad library access. Cancellation performs no attachment or metadata write. Unexpected picker/camera errors remain visible and users can try again or use Gallery. SDK 58 documents ImagePicker and FileSystem as included in Expo Go; native permission/config changes apply to custom builds after rebuilding. No ios/android folders were created or edited.
+
+Restoration validates object shape, positive numeric article IDs, note length/content, timestamps, bounded photo arrays, duplicate photo IDs and exact account/article-owned paths. Unknown fields are discarded. Missing storage loads an empty journal without writing it back. Invalid JSON or schema errors block editing, preserve the original stored bytes and offer Retry; damaged data requires repair before a retry can succeed. Tokens remain exclusively in SecureStore. Journal text and photos are local, unencrypted application data, not a cloud backup.
+
+### Complete data flows
+
+**1. Create or edit a note.** NoteEditor initializes a controlled multiline draft from the selected saved note. Each keystroke updates only local React state. Save dispatches changeJournal with kind saveNote, captured user ID, account version and article ID. Its condition requires completed journal/favourites hydration, matching authenticated account, saved article and no other operation. The queued command trims/validates text, builds an immutable metadata snapshot and awaits AsyncStorage. Only fulfilled persistence updates Redux. The editor then displays success; failure preserves the saved note and local draft. Delete Note confirms, saves an empty note while retaining photographs, then commits. Empty entries are removed. usePreventRemove warns before discarding an unsaved draft when leaving Details. Tab switching retains the mounted draft; removing the favourite does not discard the component's draft, and re-saving the article lets editing continue. Drafts are not durable against process termination.
+
+**2. Capture a photograph.** Camera dispatches changeJournal with source camera and the same captured target. The app checks permission and opens ImagePicker. Cancellation or a changed account/favourite stops the operation. A valid local asset is copied into a uniquely named document file; existence/nonzero size and the 8 MB limit are checked. The relative reference is added to the entry and metadata is saved. Redux receives the photograph only after that save succeeds. If metadata fails, the new unused copy is removed. If rollback cannot remove it, an error offers cleanup; the next hydration also scans for unused copies.
+
+**3. Select from gallery.** Gallery follows the same transaction, using launchImageLibraryAsync with mediaTypes images and no broad library permission request. Missing, nonlocal, unsupported or oversized assets are rejected. Pending picker results always remain tied to the original target. Account changes after selection/copy cause cancellation and removal of any abandoned copy, not attachment to the next user.
+
+**4. Delete a photograph.** The confirmation explains that gallery originals stay. The command first saves metadata without the selected reference. If this write fails, Redux and the original app-owned file stay intact. After successful metadata persistence, cleanup removes unreferenced app copies. A deletion failure leaves an unused file and a visible warning, with Retry photo cleanup. It does not restore a reference to an image the user removed or delete other saved photos. All deletion paths are validated; absolute paths, traversal, foreign-account paths and non-generated filenames are rejected/ignored. Before making a new photo copy, cleanup must succeed so repeated failures cannot keep accumulating unused files.
+
+**5. Restore after restart.** Existing SecureStore/DummyJSON session restoration identifies the account. Journal/favourites reducers clear active memory and enter loading. Each feature loads its account-specific storage; the journal queue serializes hydration with earlier journal transactions. Metadata is parsed/validated and known app-owned unreferenced files are cleaned up. Only matching user/version results hydrate Redux. Editors wait for both features to be ready. Photos resolve relative references against Paths.document; missing/damaged files show a removable unavailable tile. Initial empty Redux state is never written over stored content.
+
+**6. Switch authenticated users.** Auth actions synchronously reset active journal/favourite state and increment versions. An A -> B -> A sequence gets distinct versions even though A's user ID repeats. Late hydration/command completions cannot update the wrong active journal. Every disk operation captures its account key and entry/article ID; writes already underway may finish for their original account, while new hydration waits in the journal queue. Logout clears memory without deleting notes or photographs. The same user sees their saved content on a later successful login.
+
+### Favourite removal and retained entries
+
+Removing a favourite **retains** its saved note and photographs. Re-saving the article restores editing access to the same personal content. Favourites includes a Retained personal journals section so this content is not hidden indefinitely: users can open it, read it, re-save the article or explicitly confirm Delete personal content. That command persists metadata removal before deleting unused Orbit photo copies. The 100-entry/40-photo limits include retained entries; no silent eviction occurs. Existing navigation accepts only numeric article IDs. Fresh article failures do not hide an already-hydrated saved/retained journal.
+
+### Concepts in the actual code
+
+| Concept | Orbit example |
+| --- | --- |
+| Controlled TextInput | NoteEditor's value is draft; onChangeText calls setDraft. |
+| Local state vs Redux | Uncommitted text/preview modal state is local; successfully persisted notes/photo references are shared Redux state. |
+| Journal slice | journalSlice.ts holds the active account's committed entries and operation/hydration status. |
+| Record type | JournalEntries is Record<number, JournalEntry>, a typed lookup by article ID. |
+| Conditional rendering | JournalSection enables editors only after hydration and only permits changes for a favourite. |
+| Expo ImagePicker | photoPicker.ts launches the device camera or system image library. |
+| Camera permissions | Existing permission is checked; denial prevents launching and permanent denial enables Settings. |
+| Gallery selection | Image-only system selection returns an asset or cancellation without needing broad gallery access. |
+| File URI | A local file:/// URI points to bytes on the phone; it is used to display a resolved persistent file. |
+| Temporary vs persistent storage | Picker cache files can disappear; copied document files are intended to survive app restarts. |
+| Expo FileSystem | File/Directory/Paths create app directories, copy images, check existence and delete owned files. |
+| AsyncStorage | journalStorage stores small account-specific JSON metadata, not image bytes or tokens. |
+| JSON.stringify / JSON.parse | Convert between metadata objects and stored strings; parsed values are validated before use. |
+| Hydration | Restoring a verified account's saved metadata before enabling personal-content changes. |
+| Account-specific persistence | Both @orbit/journal/userId and user-{id} directories separate accounts. |
+| Async/await | Commands wait for permission, selection, file copy and metadata persistence in a defined order. |
+| Try/catch/finally | Errors produce recoverable feedback; photoPicker's finally always releases its picker lock. |
+| Storage race conditions | The queue orders operations; account versions and captured targets reject obsolete results. |
+| File deletion | Metadata is saved first; only validated app-owned copies can be deleted afterward. |
+| React Fragment | <>...</> groups adjacent editor or article elements without adding a layout View. |
+
+### University evaluation practice
+
+1. **What is the compulsory twist?** Personal Notes & Photos linked to saved space articles and the authenticated account.
+2. **Why is the draft local state?** Typing is temporary; Redux should not receive an action for every character.
+3. **What makes the input controlled?** Its value comes from draft and onChangeText updates draft.
+4. **When does a note enter Redux?** After the queued AsyncStorage save succeeds.
+5. **How do you prevent blank notes?** The UI and validNote reject whitespace-only text; deletion is a separate confirmed action.
+6. **How is the 1,000-character rule enforced?** TextInput maxLength plus validation before saving/restoring.
+7. **What does Record<number, JournalEntry> mean?** Each numeric article ID looks up its typed journal entry.
+8. **Are reducers asynchronous?** No; async thunks/services perform I/O, and reducers apply the resulting state.
+9. **Why store a relative photo path?** It can be resolved against the current document directory after restart/container relocation.
+10. **Why not store Base64?** It creates large Redux/JSON payloads; files hold image bytes more appropriately.
+11. **What happens if camera permission is denied?** Camera is not launched; an explanation appears and Gallery remains an option.
+12. **What about permanent denial?** Open Settings is offered rather than repeatedly prompting.
+13. **Why no gallery permission prompt?** This image-only system picker does not require broad library access.
+14. **What happens if the user cancels?** No file is copied, no metadata is saved and no attachment appears.
+15. **Why copy the picker file?** Its cache URI is temporary and may not survive.
+16. **What are the attachment limits?** Four per article, 40 per account, 8 MB per photo and 100 journal entries.
+17. **What happens if copying fails?** The error is shown and a partial owned copy is removed where possible.
+18. **What if metadata saving fails after copy?** The new unused copy is removed and Redux does not show a saved attachment.
+19. **Why save removal metadata before deleting an image?** A metadata failure must not destroy a still-saved photo.
+20. **What if file deletion fails?** Metadata stays saved; an unused-file warning provides cleanup retry.
+21. **How is arbitrary deletion prevented?** Paths must exactly match this account/article/photo ID under Orbit's document-photo directory.
+22. **How are accounts isolated?** User-specific storage keys, directories and synchronous Redux reset/version guards.
+23. **Why is user ID alone insufficient for stale results?** An old request from A could return after A -> B -> A; the version distinguishes sessions.
+24. **What happens when removing a favourite?** Personal content is retained; a separate confirmed journal-delete action removes it.
+25. **Can personal content be viewed when API details fail?** Yes, after hydration, using saved article metadata or a retained journal title.
+26. **How are missing image files handled?** A fallback tile explains the photo is unavailable and allows removal/replacement.
+27. **What are selectors for?** They read one entry, note, photo array, personal-content status or count from shared state.
+28. **What survives logout?** Saved metadata and app-owned photographs remain; active Redux state is cleared.
+29. **What does the queue prevent?** New reads/writes overtaking old operations and inconsistent file/metadata ordering.
+30. **Why is a Fragment used?** To group adjacent JSX children without adding an unnecessary layout container.
+
+### Actual verification results and limitations
+
+| Check | Actual result |
+| --- | --- |
+| npm run typecheck | Passed |
+| npm run lint | Passed without errors/warnings after removing UTF-8 BOMs in new files |
+| npm test -- --watch=false --runInBand | 17 suites, 117 tests passed; all 76 prior tests preserved |
+| npx expo-doctor | 20/20 checks passed |
+
+The 41 new tests cover note validation/create/update/delete, separate articles, delayed successful commits, duplicate-operation protection, metadata failures/retry, cancellation, camera permission denial/permanent denial, gallery behavior, picker locking/errors, malformed metadata, account/path validation, photo copy/removal/cleanup, missing files, attachment limits, retained content, fresh-store restoration and account changes during picking, copying, writing and hydration. AsyncStorage, ImagePicker and FileSystem are mocked. These tests establish service/state behavior, not actual camera hardware, native dialogs, mounted UI/navigation, keyboard layout or image decoding. No physical-device/emulator interaction or fresh live API/auth request was performed during this phase.
+
+Notes and photos are local to the installation, with no cloud backup, encryption guarantee or cross-device sync. Closing/killing the app before a save finishes cannot guarantee completion; the UI stays busy until it finishes. An interrupted native picker/activity may require reselecting the image; lost picker results are not automatically assigned to an account/article. Unsupported formats are rejected rather than silently converted. Photo permissions/native config in a custom app require rebuilding; Expo Go uses its own permission prompts. Native Android/iOS photo storage is the supported target; web photo persistence is not implemented.
+
+Saved metadata/personal files work offline after a verified session and hydration, but the existing cold-start auth flow still calls DummyJSON, so restarting offline may stop at session Retry. Fresh article details/publisher images still need network or an available runtime cache. Corrupt stored metadata is preserved and requires repair, not silently erased. No assignment PDF was available, so exact rubric compliance still requires reviewing the supplied university brief. Optional theme, push, social, chatbot and cloud features were not implemented.
+
+### Android phone checklist - not yet performed
+
+- [ ] Use SDK-58-compatible Expo Go; log in, load a real article and save it.
+- [ ] Create a note, test whitespace and 1,000 characters, edit/save, reopen Details and confirm it remains.
+- [ ] Type an unsaved draft, press Back and test Keep editing/Discard; review keyboard/large-text layout.
+- [ ] Grant Camera, capture and attach a photo; deny permission and test permanent denial/Open Settings.
+- [ ] Choose Gallery, cancel it, select a supported image and test an unsupported/oversized file.
+- [ ] Attach multiple photos, check limits, preview/close, remove one and confirm gallery originals stay.
+- [ ] Delete a note while keeping attached photos; replace a photo by remove/add.
+- [ ] Wait for processing to finish, restart the app and confirm notes/photo files restore.
+- [ ] Logout/relogin to the same account, then another account; verify isolation.
+- [ ] Remove/re-save a favourite; confirm retention and the retained-journal open/delete controls.
+- [ ] Go offline while signed in; verify saved Details/journal fallback and missing-photo handling.
+- [ ] Verify auth, simulated registration, session restore, logout, Home refresh/pagination, both tabs and native Back still work.
+
+Remaining work: perform the physical-device checklist, review the actual assignment PDF/rubric, record genuine student review/corrections and prepare required submission evidence. Optional theme/bonus features remain separate. Implemented compulsory features should not be described as physically tested until the checklist is actually executed.
+
+References reviewed: [SDK 58 ImagePicker](https://docs.expo.dev/versions/v58.0.0/sdk/imagepicker/), [SDK 58 FileSystem](https://docs.expo.dev/versions/v58.0.0/sdk/filesystem/), [React Navigation draft protection](https://reactnavigation.org/docs/use-prevent-remove/) and [KeyboardAvoidingView](https://reactnative.dev/docs/keyboardavoidingview).
+
+Feature commits for this phase: `97e57da` (journal state/storage/file transactions and existing photo dependencies), `b4ae177` (note and photograph UI), `c3214e5` (Details/Favourites integration), `fbd1ac5` (41 new tests). The accompanying documentation commit records this implementation report and AI usage. Nothing was pushed.
