@@ -6,7 +6,9 @@ import AuthLayout from '../../../components/AuthLayout';
 import AppInput from '../../../components/AppInput';
 import AppButton from '../../../components/AppButton';
 import { ui } from '../../../theme';
-import { useAuth } from '../AuthContext';
+import { useAppDispatch } from '../../../store/hooks';
+import { setAuthenticatedUser } from '../authSlice';
+import { signInSession } from '../services/authSession';
 import { validateLogin, type FieldErrors, type LoginInput } from '../utils/validation';
 export default function LoginScreen({ navigation, route }: NativeStackScreenProps<AuthStackParamList, 'Login'>) {
  const [username, setUsername] = useState('');
@@ -15,13 +17,16 @@ export default function LoginScreen({ navigation, route }: NativeStackScreenProp
  const [error, setError] = useState('');
  const [loading, setLoading] = useState(false);
  const submitting = useRef(false);
- const { signIn } = useAuth();
+ const dispatch = useAppDispatch();
  async function handleLogin() {
   if (submitting.current) return;
   const next = validateLogin({ username, password }); setErrors(next); setError('');
   if (Object.keys(next).length) return;
   submitting.current = true; setLoading(true);
-  try { await signIn(username.trim(), password); }
+  try {
+   const user = await signInSession(username.trim(), password);
+   dispatch(setAuthenticatedUser(user));
+  }
   catch (failure) { setError(failure instanceof Error ? failure.message : 'Unable to sign in.'); }
   finally { submitting.current = false; setLoading(false); }
  }

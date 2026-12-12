@@ -1,7 +1,16 @@
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AuthProvider } from './src/features/auth/AuthContext';
+import { Provider } from 'react-redux';
+import { store } from './src/store/store';
 import RootNavigator from './src/navigation/RootNavigator';
+
 export default function App() {
- return <SafeAreaProvider><AuthProvider><StatusBar style="light" /><RootNavigator /></AuthProvider></SafeAreaProvider>;
+  return (
+    <Provider store={store}>
+      <SafeAreaProvider>
+        <StatusBar style="light" />
+        <RootNavigator />
+      </SafeAreaProvider>
+    </Provider>
+  );
 }

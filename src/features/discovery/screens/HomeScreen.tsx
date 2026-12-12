@@ -2,12 +2,13 @@ import { ScrollView, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { HomeStackParamList } from '../../../navigation/types';
-import { useAuth } from '../../auth/AuthContext';
+import { useAppSelector } from '../../../store/hooks';
+import { selectAuthUser } from '../../auth/authSlice';
 import SpaceCard from '../../../components/SpaceCard';
 import { sampleDiscoveries } from '../data/sampleDiscoveries';
 import { ui } from '../../../theme';
 export default function HomeScreen({ navigation }: NativeStackScreenProps<HomeStackParamList, 'Home'>) {
- const { user } = useAuth();
+ const user = useAppSelector(selectAuthUser);
  return <SafeAreaView style={ui.screen} edges={['left', 'right']}><ScrollView contentContainerStyle={ui.content}>
   <Text style={ui.label}>YOUR DAILY PERSPECTIVE</Text>
   <Text style={ui.title}>Stay curious,{ '\n' }{user?.firstName}.</Text>

@@ -1,16 +1,21 @@
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { useAuth } from '../features/auth/AuthContext';
+import { useAppDispatch } from '../store/hooks';
+import { clearAuthenticatedUser } from '../features/auth/authSlice';
+import { signOutSession } from '../features/auth/services/authSession';
 import { colors } from '../theme';
 export default function LogoutButton() {
- const { signOut } = useAuth();
+ const dispatch = useAppDispatch();
  const [busy, setBusy] = useState(false);
  const pending = useRef(false);
  async function logout() {
   if (pending.current) return;
   pending.current = true; setBusy(true);
-  try { await signOut(); }
+  try {
+   await signOutSession();
+   dispatch(clearAuthenticatedUser());
+  }
   catch (error) { Alert.alert('Logout failed', error instanceof Error ? error.message : 'Please retry.'); }
   finally { pending.current = false; setBusy(false); }
  }

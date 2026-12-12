@@ -1,12 +1,43 @@
+import { useCallback, useEffect, useState } from 'react';
 import { DarkTheme, NavigationContainer } from '@react-navigation/native';
-import { useAuth } from '../features/auth/AuthContext';
+import { clearAuthenticatedUser, selectIsAuthenticated, setAuthenticatedUser } from '../features/auth/authSlice';
+import { restoreSession } from '../features/auth/services/authSession';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
 import LoadingScreen from '../components/LoadingScreen';
 import { colors } from '../theme';
 import AuthStack from './AuthStack';
 import MainTabs from './MainTabs';
+
 const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, primary: colors.primary, background: colors.background, card: colors.surface, text: colors.text, border: colors.border } };
+
 export default function RootNavigator() {
- const { user, restoring, restoreError, restore } = useAuth();
- if (restoring || restoreError) return <LoadingScreen error={restoreError} onRetry={() => void restore()} />;
- return <NavigationContainer theme={theme}>{user ? <MainTabs key="authenticated" /> : <AuthStack key="guest" />}</NavigationContainer>;
+  const dispatch = useAppDispatch();
+  const authenticated = useAppSelector(selectIsAuthenticated);
+  const [restoring, setRestoring] = useState(true);
+  const [restoreError, setRestoreError] = useState<string>();
+
+  const restore = useCallback(async () => {
+    try {
+      const user = await restoreSession();
+      dispatch(user ? setAuthenticatedUser(user) : clearAuthenticatedUser());
+    } catch (error) {
+      setRestoreError(error instanceof Error ? error.message : 'Unable to restore session.');
+    } finally {
+      setRestoring(false);
+    }
+  }, [dispatch]);
+
+  // Startup synchronizes secure storage and the server; state updates follow awaited I/O.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { void restore(); }, [restore]);
+
+  function retry() {
+    setRestoring(true);
+    setRestoreError(undefined);
+    void restore();
+  }
+
+  // A Redux profile alone never bypasses startup token verification.
+  if (restoring || restoreError) return <LoadingScreen error={restoreError} onRetry={retry} />;
+  return <NavigationContainer theme={theme}>{authenticated ? <MainTabs key="authenticated" /> : <AuthStack key="guest" />}</NavigationContainer>;
 }
