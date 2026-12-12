@@ -1,14 +1,17 @@
-import { Image, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { colors, spacing, ui } from '../theme';
-import type { Discovery } from '../features/discovery/data/sampleDiscoveries';
-type SpaceCardProps = { item: Discovery; onPress: () => void };
+import type { SpaceArticle } from '../features/discovery/types/article';
+import ArticleImage from '../features/discovery/components/ArticleImage';
+import { formatPublicationDate } from '../features/discovery/utils/article';
+type SpaceCardProps = { item: SpaceArticle; onPress: () => void };
 export default function SpaceCard({ item, onPress }: SpaceCardProps) {
- return <Pressable accessibilityRole="button" accessibilityLabel={'Explore ' + item.title} onPress={onPress} style={({ pressed }) => [ui.panel, { padding: 0, overflow: 'hidden', opacity: pressed ? 0.8 : 1 }]}>
-  <Image source={item.image} style={{ width: '100%', height: 190 }} accessibilityLabel={item.title} />
+ return <Pressable accessibilityRole="button" accessibilityLabel={'Explore ' + (item.title || 'space article')} onPress={onPress} style={({ pressed }) => [ui.panel, { padding: 0, overflow: 'hidden', opacity: pressed ? 0.8 : 1 }]}>
+  <ArticleImage uri={item.image_url} title={item.title || 'Space article'} style={{ width: '100%', height: 190 }} />
   <View style={{ padding: spacing.lg, gap: spacing.sm }}>
-   <Text style={ui.label}>{item.category}</Text><Text style={ui.heading}>{item.title}</Text>
-   <Text style={ui.body} numberOfLines={2}>{item.description}</Text>
+   <Text style={ui.label}>{item.news_site || 'Space news'}</Text><Text style={ui.heading}>{item.title || 'Untitled article'}</Text>
+   <Text style={ui.body}>{formatPublicationDate(item.published_at)}</Text>
+   <Text style={ui.body} numberOfLines={2}>{item.summary || 'Open this story to learn more.'}</Text>
    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}><Text style={{ color: colors.secondary, fontSize: 16 }}>Explore story</Text><Feather name="arrow-up-right" size={20} color={colors.secondary} /></View>
   </View>
  </Pressable>;
