@@ -24,7 +24,15 @@
     "plugins": [
       "expo-secure-store",
       "expo-font",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Orbit lets you attach selected photographs to your personal space journal.",
+          "cameraPermission": "Orbit uses your camera to capture photographs for your personal journal.",
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }

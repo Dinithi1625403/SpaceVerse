@@ -1,6 +1,7 @@
 import { isValidElement, type ReactNode } from 'react';
 import FavouriteButton from '../../../components/FavouriteButton';
 import SpaceCard from '../../../components/SpaceCard';
+import journalReducer from '../../journal/journalSlice';
 import favouritesReducer, { restoreFavourites, toggleFavourite } from '../favouritesSlice';
 import { setAuthenticatedUser } from '../../auth/authSlice';
 import { spaceApi } from '../../discovery/services/spaceAPI';
@@ -18,6 +19,7 @@ beforeEach(() => {
   mockDispatch.mockReset();
   mockState = {
     auth: { user },
+    journal: journalReducer(undefined, { type: 'init' }),
     favourites: favouritesReducer(undefined, setAuthenticatedUser(user)),
     spaceApi: spaceApi.reducer(undefined, { type: 'init' }),
   };
