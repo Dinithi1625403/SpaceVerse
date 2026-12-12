@@ -5,6 +5,7 @@ import journalReducer from '../../journal/journalSlice';
 import favouritesReducer, { restoreFavourites, toggleFavourite } from '../favouritesSlice';
 import { setAuthenticatedUser } from '../../auth/authSlice';
 import { spaceApi } from '../../discovery/services/spaceAPI';
+import themeReducer from '../../../theme/themeSlice';
 import type { RootState } from '../../../store/store';
 
 let mockState: RootState;
@@ -19,6 +20,7 @@ beforeEach(() => {
   mockDispatch.mockReset();
   mockState = {
     auth: { user },
+    theme: themeReducer(undefined, { type: 'init' }),
     journal: journalReducer(undefined, { type: 'init' }),
     favourites: favouritesReducer(undefined, setAuthenticatedUser(user)),
     spaceApi: spaceApi.reducer(undefined, { type: 'init' }),
