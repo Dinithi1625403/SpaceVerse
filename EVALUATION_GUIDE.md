@@ -1,6 +1,6 @@
 # Orbit evaluation guide
 
-Use this to explain the code you have reviewed. Do not claim authorship, device tests or personal decisions you cannot substantiate. The actual assignment PDF was unavailable.
+Use this to explain the code you have reviewed. Do not claim authorship, device tests or personal decisions you cannot substantiate. The actual assignment requirements/marking table were supplied in chat: the video must be ≤3 minutes, with about 1 minute app flow and 2 minutes voice-narrated code/technical explanation. A local PDF remains unavailable.
 
 ```mermaid
 flowchart TD
@@ -115,7 +115,7 @@ Run typecheck/lint and the relevant test after each exercise. These are practice
 11. **Add a favourites count assertion.** Use selectFavouritesCount in favouritesSlice.test.ts before/after add/remove actions; hydrate first, reflecting real edit gating.
 12. **Verify URL safety.** Add javascript:, file: and malformed URL cases in discovery/utils/article.test.ts; safeArticleUrl must continue returning undefined.
 
-Before evaluation, demonstrate the full physical-device checklist in TEST_REPORT.md, review the exact source functions above, obtain the assignment PDF, and write required reflections in your own words.
+Before evaluation, complete the physical-device checklist in TEST_REPORT.md, study the exact source functions above, rehearse the two-minute technical segment in DEMO_SCRIPT.md and rewrite at least three README Key decisions in your own words. Confirm only the unspecified deadline/portal rules in the LMS; the core rubric is now known.
 
 ## Four-tab product update: exact code to study
 

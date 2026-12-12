@@ -127,7 +127,7 @@ Dark/light palettes and shared tokens come from `src/theme`; `useTheme` updates 
 
 ## Screenshots — real Android captures pending
 
-No application screenshots are supplied yet. The filenames below are planned destinations, not image links or claims that files exist. `docs/screenshots/.gitkeep` preserves the empty directory. Capture all ten on your Android phone using harmless demo content; hide notifications and personal information.
+No application screenshots are supplied yet. The filenames below are planned destinations, not image links or claims that files exist. `docs/screenshots/.gitkeep` preserves the empty directory. The required subjects are Login, Home, Details, Favourites and the twist (show actual note text and an attached photo, using two captures if necessary). The remaining planned captures are supplementary. Use harmless demo content and hide notifications/personal information.
 
 | Planned filename | Exact capture |
 | --- | --- |

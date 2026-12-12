@@ -2,7 +2,7 @@
 
 Application: Orbit. Assignment: IN3210 Mobile Applications Development Assignment 2. Updated 12 December 2026.
 
-This record separates evidence from personal reflection. Current source and Git history establish implementation changes, not who typed every earlier line. Historical notes from the repository are attributed as historical records, not independently verified student experiences. The assignment PDF was not available; review the university's AI-disclosure rules before submitting.
+This record separates evidence from personal reflection. Current source and Git history establish implementation changes, not who typed every earlier line. Historical notes are attributed as historical records, not independently verified student experiences. The actual assignment requirements/AI rules were supplied in chat on 12 December 2026; earlier references to an unavailable rubric describe the audit's historical information gap.
 
 ## Tools and evidence
 
@@ -81,7 +81,7 @@ These are observations the student can evaluate, not a claim about personal lear
 
 1. **Tools I actually used:** add any AI products outside this confirmed Codex conversation, their purpose and model/version only if known.
 2. **My actual contribution:** identify specific files/functions/commits you wrote or materially reviewed, and what evidence supports the distinction from AI assistance. Do not attribute earlier uncommitted work from inference alone.
-3. **My genuine correction:** if you personally found and fixed a wrong AI suggestion, describe the original problem, how you found it, exact change and real verification. No such personal correction has been supplied here. If none occurred, say so rather than inventing one.
+3. **My correction/change case:** review the evidenced student-directed Notes naming change below and explain the reason in your own words. No manually typed student code fix or personally performed test is claimed. Add another case only if it actually happened.
 4. **What I learned:** explain two or three concepts in your own words and name the relevant Orbit functions; do not submit the technical observations above as a fabricated personal experience.
 5. **My verification:** enter actual phone model/OS/client, test date, outcomes and remaining failures after completing the checklist; currently NOT RUN.
 6. **Critical evaluation:** explain one benefit and one limitation of AI assistance you actually experienced, and how you checked output independently.
@@ -106,3 +106,15 @@ AI added NotesScreen, SelectArticleScreen, NoteEditorScreen, NoteCard, photo pre
 Real corrections: Windows initially blocked the directory rename; exact in-workspace paths were checked and required rename permission used. Two new FlatList empty-state props needed undefined rather than null under installed types. The first migrated storage test failed because its existing native mock lacked removeItem; AI added the missing mock without weakening assertions. Two duplicate-import lint warnings were fixed. All 166 previous tests remain; 18 meaningful migration/selector/search/retained-edit/mounted integration tests were added.
 
 Actual final evidence: TypeScript/lint passed; 26 suites / 184 tests, zero failures; coverage statements 87.91%, branches 81.25%, functions 84.38%, lines 90.96% of exercised files; Expo Doctor 20/20; SDK compatibility passed; Android Hermes export passed, 1039 modules/2.9 MB. Native APIs remain mocked in automated tests. No physical phone/emulator, real native migration/restart, camera/gallery, screenshot capture or new live HTTP checks were performed. No dependency/image downloads or new API credentials were added. Optional APOD/facts/extra animation were skipped. Documentation/demo/evaluation guidance were updated; no personal reflection, student contribution, grade or successful university submission is invented.
+
+## Actual student-directed change to AI output
+
+**Evidence:** the earlier AI-assisted implementation used “Journal” as the feature name in the interface, feature folder, Redux state and storage key. The student then explicitly instructed: “Use Notes as the official feature name throughout the entire Orbit application, including the internal source code” and “Do not use Journal as a feature name anywhere in the active codebase.”
+
+**What changed and why:** the student changed the naming requirement to make Notes the consistent official feature name across interface and implementation. They also required safe migration rather than deleting existing saved content. AI applied that direction by renaming the folder/modules/types, Redux references, routes, messages and current documentation, and adding verified account-specific migration to the new Notes storage key. Neutral photograph paths were preserved.
+
+**Who did what:** this was a student-directed correction/change implemented with AI assistance. It is not described as a code patch manually typed by the student, a bug they independently diagnosed, or a personally executed device test. The student later said they did not remember another personal correction; none has been invented.
+
+**Actual verification:** AI ran TypeScript, ESLint, migration/selector/component/integration tests and Android export. The complete current suite passed 184 tests in 26 suites; the active source scan retained the former spelling only in isolated migration code/tests. Native camera/storage/restart verification still requires the student's Android device. See TEST_REPORT.md for exact evidence and limitations.
+
+**Student review required:** read notesSlice.ts, notesStorage.ts, notesMigration.ts and the rename ledger; confirm this account matches your instruction, then explain the naming/data-preservation decision in your own words. This record deliberately does not fabricate a more impressive personal coding experience. The university evaluator determines whether the disclosed change case meets its expectations.
