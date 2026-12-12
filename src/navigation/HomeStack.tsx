@@ -1,3 +1,4 @@
+// Keep article details within the discovery tab navigation history.
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from '../features/discovery/screens/HomeScreen';
 import DetailsScreen from '../features/discovery/screens/DetailsScreen';

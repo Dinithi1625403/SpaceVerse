@@ -1,3 +1,4 @@
+// Normalize local image selections and coordinate camera permissions and picker launches.
 import * as ImagePicker from 'expo-image-picker';
 import { PHOTO_BYTE_LIMIT, PhotoPermissionError } from '../notesTypes';
 

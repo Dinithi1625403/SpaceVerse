@@ -1,3 +1,4 @@
+// Check shared controls remain accessible and interactive in both theme modes.
 import { render, screen, userEvent } from '@testing-library/react-native';
 import AppButton from './AppButton';
 import AppInput from './AppInput';

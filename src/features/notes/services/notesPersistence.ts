@@ -1,3 +1,4 @@
+// Restore metadata for the current session before reporting photo cleanup results.
 import { createListenerMiddleware } from '@reduxjs/toolkit';
 import { restoreNotes, notesHydrationFailed, notesCleanupFinished } from '../notesSlice';
 import type { NotesRootState } from '../notesTypes';

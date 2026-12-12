@@ -1,3 +1,4 @@
+// Manage the note draft and dispatch session-bound save and delete operations.
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Text, TextInput, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';

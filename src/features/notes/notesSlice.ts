@@ -1,3 +1,4 @@
+// Apply asynchronous note results only to their originating account session.
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { clearAuthenticatedUser, setAuthenticatedUser } from '../auth/authSlice';
 import { changeNotes } from './services/notesActions';

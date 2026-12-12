@@ -1,3 +1,4 @@
+// Share layout tokens and cached themed styles across screens and controls.
 import { StyleSheet } from 'react-native';
 import { darkColors, lightColors, type ThemeColors, type ThemeMode } from './colors';
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 };

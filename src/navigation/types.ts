@@ -1,3 +1,4 @@
+// Describe route parameters and nested destinations for typed navigation.
 import type { NavigatorScreenParams } from '@react-navigation/native';
 export type AuthStackParamList = { Login: { registered?: boolean } | undefined; Register: undefined };
 export type ArticleDetailsParams = { id: number; section?: 'notes' };

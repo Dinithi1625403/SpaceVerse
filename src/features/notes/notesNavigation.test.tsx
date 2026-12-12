@@ -1,3 +1,4 @@
+// Exercise mounted note editing and restoration through application navigation.
 import { configureStore } from '@reduxjs/toolkit';
 import { NavigationContainer, createNavigationContainerRef, DarkTheme, DefaultTheme } from '@react-navigation/native';
 import { act, render, screen, userEvent, waitFor, within } from '@testing-library/react-native';

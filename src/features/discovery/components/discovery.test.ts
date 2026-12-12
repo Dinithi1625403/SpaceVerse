@@ -1,3 +1,4 @@
+// Check article card content, navigation callbacks, and empty or error states.
 import { isValidElement, type ReactNode } from 'react';
 import SpaceCard from '../../../components/SpaceCard';
 import ArticleState from './ArticleState';

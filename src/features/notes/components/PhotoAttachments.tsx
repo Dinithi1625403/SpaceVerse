@@ -1,3 +1,4 @@
+// Coordinate attachment selection, preview, and removal for the active note target.
 import { useState } from 'react';
 import { Alert, Image, Modal, Pressable, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';

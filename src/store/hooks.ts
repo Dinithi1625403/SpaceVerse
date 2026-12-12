@@ -1,3 +1,4 @@
+// Keep component dispatches and selectors typed to the application store.
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from './store';
 

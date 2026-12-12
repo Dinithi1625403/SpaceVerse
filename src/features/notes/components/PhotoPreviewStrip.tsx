@@ -1,3 +1,4 @@
+// Resolve stored attachments into compact previews with unavailable-image fallbacks.
 import { useState } from 'react';
 import { Image, Text, View } from 'react-native';
 import { useTheme } from '../../../theme';

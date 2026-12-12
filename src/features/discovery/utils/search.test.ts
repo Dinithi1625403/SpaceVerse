@@ -1,3 +1,4 @@
+// Check combined search and category matching without mutating loaded articles.
 import { filterArticles } from './search';
 const articles = [{ id: 1, title: 'A telescope discovery', summary: 'NASA scientific research', news_site: 'Science desk' }, { id: 2, title: 'A rocket launch', summary: 'SpaceX mission technology', news_site: 'Orbital news' }, { id: 3 }];
 test('search matches title, summary and source without changing the loaded collection', () => {

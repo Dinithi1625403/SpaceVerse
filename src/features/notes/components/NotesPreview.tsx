@@ -1,3 +1,4 @@
+// Summarize saved text and photos with an action to open the full editor.
 import { Text, View } from 'react-native';
 import AppButton from '../../../components/AppButton';
 import { Feather } from '@expo/vector-icons';

@@ -1,3 +1,4 @@
+// Toggle favourite state only after account favourites finish restoring.
 import { Feather } from '@expo/vector-icons';
 import { Pressable, Text } from 'react-native';
 import type { SpaceArticle } from '../features/discovery/types/article';

@@ -1,3 +1,4 @@
+// Block theme changes during hydration and expose the active mode as an accessible switch.
 import { Pressable } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useAppDispatch, useAppSelector } from '../store/hooks';

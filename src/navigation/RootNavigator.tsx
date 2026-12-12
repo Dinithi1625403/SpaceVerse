@@ -1,3 +1,4 @@
+// Verify the stored session before choosing authenticated or guest navigation.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { clearAuthenticatedUser, selectIsAuthenticated, setAuthenticatedUser } from '../features/auth/authSlice';

@@ -1,3 +1,4 @@
+// Check hydration guards and keep saving separate from article navigation.
 import { isValidElement, type ReactNode } from 'react';
 import FavouriteButton from '../../../components/FavouriteButton';
 import SpaceCard from '../../../components/SpaceCard';

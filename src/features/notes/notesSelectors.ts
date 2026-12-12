@@ -1,3 +1,4 @@
+// Derive previews, statistics, and filtered lists from saved personal content.
 import type { NoteEntry, NotesRootState, PhotoAttachment } from './notesTypes';
 import { createSelector } from '@reduxjs/toolkit';
 const emptyPhotos: PhotoAttachment[] = [];

@@ -1,3 +1,4 @@
+// Validate authentication responses and preserve HTTP status for recovery decisions.
 import type { LoginResponse, RegistrationInput, User } from '../types';
 export class AuthApiError extends Error {
  constructor(message: string, public status: number) { super(message); }

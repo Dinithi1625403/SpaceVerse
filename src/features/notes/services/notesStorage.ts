@@ -1,3 +1,4 @@
+// Validate account-scoped note metadata before loading or saving persistent entries.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ACCOUNT_PHOTO_LIMIT, ENTRY_LIMIT, NOTE_LIMIT, PHOTO_LIMIT, type NoteEntries, type PhotoAttachment } from '../notesTypes';
 import { validPhotoPath } from './photoPaths';

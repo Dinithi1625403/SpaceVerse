@@ -1,3 +1,4 @@
+// Validate news responses before exposing paginated articles through RTK Query.
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import type { ArticleId, PaginatedArticles, SpaceArticle } from '../types/article';
 

@@ -1,3 +1,4 @@
+// Cover permission denial, cancellation, concurrent launches, and invalid selected images.
 import * as ImagePicker from 'expo-image-picker';
 import { photoPicker, selectedPhoto } from './photoPicker';
 

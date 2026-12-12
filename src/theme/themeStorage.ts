@@ -1,3 +1,4 @@
+// Persist the device theme preference independently of the signed-in account.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ThemeMode } from './colors';
 export const THEME_KEY = '@orbit/theme';

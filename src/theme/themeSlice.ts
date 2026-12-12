@@ -1,3 +1,4 @@
+// Track hydration and save revisions so delayed results cannot replace newer choices.
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { ThemeMode } from './colors';
 export interface ThemeState {

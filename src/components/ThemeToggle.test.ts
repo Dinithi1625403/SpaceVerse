@@ -1,3 +1,4 @@
+// Check toggle accessibility, hydration guards, and themed button text colors.
 import ThemeToggle from './ThemeToggle';
 import AppButton from './AppButton';
 import themeReducer, { requestThemeHydration, restoreTheme, toggleTheme, type ThemeState } from '../theme/themeSlice';

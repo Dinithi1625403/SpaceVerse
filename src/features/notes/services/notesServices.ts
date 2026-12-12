@@ -1,3 +1,4 @@
+// Serialize note operations through injectable storage, photo, and picker services.
 import { notesStorage, type NotesStorage } from './notesStorage';
 import { photoStorage, type PhotoStorage } from './photoStorage';
 import { photoPicker, type PhotoPicker } from './photoPicker';

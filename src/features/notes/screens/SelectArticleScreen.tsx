@@ -1,3 +1,4 @@
+// Choose a saved article before creating or reopening its personal entry.
 import { FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { CompositeScreenProps } from '@react-navigation/native';

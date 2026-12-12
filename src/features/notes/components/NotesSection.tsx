@@ -1,3 +1,4 @@
+// Choose the notes state and enable editing for eligible saved articles.
 import { Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useAppSelector } from '../../../store/hooks';

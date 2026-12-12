@@ -1,3 +1,4 @@
+// Queue preference reads and writes to preserve rapid theme changes in order.
 import { createListenerMiddleware, isAnyOf } from '@reduxjs/toolkit';
 import { restoreTheme, themeHydrationFailed, toggleTheme, setTheme, retryThemeSave, themeSaved, themeSaveFailed, type ThemeState } from './themeSlice';
 import { themeStorage, type ThemeStorage } from './themeStorage';

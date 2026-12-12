@@ -1,3 +1,4 @@
+// Provide shared Redux state, safe areas, and theme restoration before navigation.
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 import { store } from './src/store/store';

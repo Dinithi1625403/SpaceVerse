@@ -1,3 +1,4 @@
+// Cover required fields, email formatting, password length, and confirmation matching.
 import { validateLogin, validateRegistration } from './validation';
 const valid = { firstName: 'Emily', lastName: 'Johnson', username: 'emilys', email: 'emily@example.com', password: 'emilyspass', confirmPassword: 'emilyspass' };
 test('rejects whitespace-only username and password', () => {

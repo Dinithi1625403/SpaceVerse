@@ -1,3 +1,4 @@
+// Exercise queued saves, stale hydration results, and recoverable persistence errors.
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer, { clearAuthenticatedUser, setAuthenticatedUser } from '../../auth/authSlice';
 import type { SpaceArticle } from '../../discovery/types/article';

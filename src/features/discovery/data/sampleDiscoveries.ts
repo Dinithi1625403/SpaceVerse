@@ -1,3 +1,4 @@
+// Keep bundled discovery examples and image credits together for local sample content.
 import type { ImageSourcePropType } from 'react-native';
 export type Discovery = { id: number; title: string; category: string; description: string; image: ImageSourcePropType; credit: string };
 // Temporary local content. Replace the data source when the news API lesson begins.

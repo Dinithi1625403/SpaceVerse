@@ -1,3 +1,4 @@
+// Share note limits, attachment metadata, and session-bound operation contracts.
 import type { AuthState } from '../auth/authSlice';
 import type { FavouritesState } from '../favourites/favouritesSlice';
 

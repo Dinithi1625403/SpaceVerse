@@ -1,3 +1,4 @@
+// Check photo rollback, ownership validation, and cleanup of unreferenced files.
 import { photoStorage, resolvePhotoUri } from './photoStorage';
 import { validPhotoPath } from './photoPaths';
 

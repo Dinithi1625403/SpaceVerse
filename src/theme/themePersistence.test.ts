@@ -1,3 +1,4 @@
+// Exercise ordered theme saves, hydration failures, and retries through Redux listeners.
 import { configureStore } from '@reduxjs/toolkit';
 import reducer, { requestThemeHydration, toggleTheme, retryThemeSave, type ThemeState } from './themeSlice';
 import { createThemePersistence } from './themePersistence';

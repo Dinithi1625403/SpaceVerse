@@ -1,3 +1,4 @@
+// Coordinate verified sessions while keeping credentials outside Redux.
 import type { AuthUser } from '../authSlice';
 import { AuthApiError, getCurrentUser, loginUser } from './authApi';
 import { getToken, removeToken, saveToken } from './tokenStorage';

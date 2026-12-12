@@ -1,3 +1,4 @@
+// Format publication dates consistently and accept valid web article links.
 export function formatPublicationDate(value?: string | null): string {
   if (!value) return 'Date unavailable';
   const date = new Date(value);

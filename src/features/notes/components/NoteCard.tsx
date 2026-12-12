@@ -1,3 +1,4 @@
+// Summarize a saved entry with edit, article, and deletion actions.
 import { Alert, Text, View } from 'react-native';
 import AppButton from '../../../components/AppButton';
 import ArticleImage from '../../discovery/components/ArticleImage';

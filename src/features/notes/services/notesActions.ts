@@ -1,3 +1,4 @@
+// Commit notes durably while rejecting operations from stale account sessions.
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { ACCOUNT_PHOTO_LIMIT, ENTRY_LIMIT, PHOTO_LIMIT, PhotoPermissionError, matchesNotesSession, validNote, type NotesChange, type NoteEntries, type NotesRootState, type NoteTarget } from '../notesTypes';
 import type { NotesServices } from './notesServices';

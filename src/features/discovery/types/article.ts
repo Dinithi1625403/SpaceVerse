@@ -1,3 +1,4 @@
+// Model article identity, optional metadata, and paginated service responses.
 export type ArticleId = number;
 export interface SpaceArticle {
   id: ArticleId;

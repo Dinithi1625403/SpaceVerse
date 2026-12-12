@@ -1,3 +1,4 @@
+// Exercise durable note changes, photo rollback, and account switching through Redux.
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer, { clearAuthenticatedUser, setAuthenticatedUser } from '../../auth/authSlice';
 import favouritesReducer, { restoreFavourites, removeFavourite, addFavourite } from '../../favourites/favouritesSlice';

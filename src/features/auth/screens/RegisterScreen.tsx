@@ -1,3 +1,4 @@
+// Validate registration input and return successful registrations to sign-in.
 import { useRef, useState } from 'react';
 import { Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';

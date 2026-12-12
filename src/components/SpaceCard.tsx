@@ -1,3 +1,4 @@
+// Present an article with a separate favourite action and optional personal content.
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';

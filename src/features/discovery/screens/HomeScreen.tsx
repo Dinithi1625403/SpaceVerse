@@ -1,3 +1,4 @@
+// Browse paginated news with local search and filters over loaded articles.
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import type { CompositeScreenProps } from '@react-navigation/native';

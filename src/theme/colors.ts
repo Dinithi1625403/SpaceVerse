@@ -1,3 +1,4 @@
+// Define matching color roles for light and dark palettes throughout the app.
 export type ThemeMode = 'light' | 'dark';
 export interface ThemeColors {
   background: string; surface: string; elevated: string; input: string;

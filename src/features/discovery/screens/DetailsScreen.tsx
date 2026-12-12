@@ -1,3 +1,4 @@
+// Combine article details and source links with favourites and personal notes.
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 import { Feather } from '@expo/vector-icons';

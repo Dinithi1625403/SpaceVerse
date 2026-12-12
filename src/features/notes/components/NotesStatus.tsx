@@ -1,3 +1,4 @@
+// Surface note restoration errors and photo cleanup warnings with recovery actions.
 import { useState } from 'react';
 import { ActivityIndicator, Linking, Text, View } from 'react-native';
 import AppButton from '../../../components/AppButton';

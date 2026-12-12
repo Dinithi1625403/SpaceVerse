@@ -1,3 +1,4 @@
+// Keep token reads, writes, and removal behind the secure storage service.
 import * as SecureStore from 'expo-secure-store';
 const TOKEN_KEY = 'accessToken';
 export async function saveToken(token: string) {

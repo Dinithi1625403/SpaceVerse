@@ -1,3 +1,4 @@
+// Confirm logout and clear the Redux profile after session removal succeeds.
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, Text } from 'react-native';
 import { Feather } from '@expo/vector-icons';

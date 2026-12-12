@@ -1,3 +1,4 @@
+// Share themed action styles and block repeated presses while loading.
 import type { ComponentProps } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';

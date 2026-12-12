@@ -1,3 +1,4 @@
+// Share article loading, empty, and error presentation with an optional retry action.
 import { ActivityIndicator, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import AppButton from '../../../components/AppButton';

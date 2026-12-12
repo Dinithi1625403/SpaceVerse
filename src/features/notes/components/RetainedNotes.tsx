@@ -1,3 +1,4 @@
+// Keep personal entries accessible after their articles leave favourites.
 import { Alert, Text, View } from 'react-native';
 import AppButton from '../../../components/AppButton';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';

@@ -1,3 +1,4 @@
+// Keep saved articles and their details within the favourites tab navigation history.
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import FavouritesScreen from '../features/favourites/screens/FavouritesScreen';
 import DetailsScreen from '../features/discovery/screens/DetailsScreen';

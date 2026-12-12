@@ -1,3 +1,4 @@
+// Persist validated article metadata under a separate key for each account.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 interface SpaceArticle {
   id: number;

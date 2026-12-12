@@ -1,3 +1,4 @@
+// Cover UTC dates and rejection of unsupported or malformed article links.
 import { formatPublicationDate, safeArticleUrl } from './article';
 
 test('formats publication dates consistently in UTC', () => {

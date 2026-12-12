@@ -1,3 +1,4 @@
+// Expose restoration and save failures with the appropriate retry action.
 import { ActivityIndicator, Text, View } from 'react-native';
 import AppButton from '../../../components/AppButton';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';

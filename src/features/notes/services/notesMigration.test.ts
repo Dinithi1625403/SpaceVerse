@@ -1,3 +1,4 @@
+// Verify migration preserves originals on failure and never silently overwrites conflicts.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { notesStorage } from './notesStorage';
 import type { NoteEntries } from '../notesTypes';

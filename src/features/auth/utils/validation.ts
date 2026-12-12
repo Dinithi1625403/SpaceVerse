@@ -1,3 +1,4 @@
+// Return field-specific validation errors before submitting authentication forms.
 import type { RegistrationInput } from '../types';
 export type LoginInput = { username: string; password: string };
 export type FieldErrors<T> = Partial<Record<keyof T, string>>;

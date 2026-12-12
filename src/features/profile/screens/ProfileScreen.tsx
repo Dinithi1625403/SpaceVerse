@@ -1,3 +1,4 @@
+// Show the active profile alongside counts derived from saved favourites and notes.
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';

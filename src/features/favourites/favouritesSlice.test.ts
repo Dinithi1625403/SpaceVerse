@@ -1,3 +1,4 @@
+// Check favourite edits, hydration guards, and rejection of stale account results.
 import reducer, {
   addFavourite, removeFavourite, toggleFavourite, restoreFavourites,
   clearActiveFavourites, requestFavouritesHydration, favouritesSaved,

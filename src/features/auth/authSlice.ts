@@ -1,3 +1,4 @@
+// Keep the public profile in Redux and derive sign-in status from it.
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { RootState } from '../../store/store';
 import type { User } from './types';

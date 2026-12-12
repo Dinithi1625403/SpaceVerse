@@ -1,3 +1,4 @@
+// Provide an image fallback when article imagery is missing or fails to load.
 import { useState } from 'react';
 import { Image, type ImageStyle, type StyleProp } from 'react-native';
 import { useTheme } from '../../../theme';

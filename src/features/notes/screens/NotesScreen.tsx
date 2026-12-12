@@ -1,3 +1,4 @@
+// Browse saved content with search, sorting, filters, and derived statistics.
 import { useMemo, useState } from 'react';
 import { FlatList, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

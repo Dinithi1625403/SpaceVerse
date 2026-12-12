@@ -1,3 +1,4 @@
+// Verify authentication retains only public profile fields and clears on logout.
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer, {
   clearAuthenticatedUser,

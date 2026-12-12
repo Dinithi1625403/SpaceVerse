@@ -1,3 +1,4 @@
+// Show session startup progress or an error with an optional retry action.
 import { ActivityIndicator, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '../theme';

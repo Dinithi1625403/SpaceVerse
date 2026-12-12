@@ -1,3 +1,4 @@
+// Check response validation, query caching, pagination parameters, and retries.
 import { configureStore } from '@reduxjs/toolkit';
 import { parseArticle, parseArticles, spaceApi } from './spaceAPI';
 

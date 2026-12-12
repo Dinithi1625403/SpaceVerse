@@ -1,3 +1,4 @@
+// Share authentication layout with safe areas and keyboard-aware scrolling.
 import type { ReactNode } from 'react';
 import { Image, KeyboardAvoidingView, Platform, ScrollView, Text, View, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';

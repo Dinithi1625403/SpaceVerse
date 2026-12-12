@@ -1,3 +1,4 @@
+// Check secure storage ordering, token verification, and recoverable session failures.
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer, { clearAuthenticatedUser, setAuthenticatedUser } from '../authSlice';
 import { AuthApiError, getCurrentUser, loginUser } from './authApi';

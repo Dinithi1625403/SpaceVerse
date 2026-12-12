@@ -1,3 +1,4 @@
+// Coordinate account hydration and ordered saves of favourite article snapshots.
 import { createListenerMiddleware, isAnyOf } from '@reduxjs/toolkit';
 import type { AuthState } from '../../auth/authSlice';
 import {

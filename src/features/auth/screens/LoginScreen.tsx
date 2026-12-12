@@ -1,3 +1,4 @@
+// Validate credentials and publish the profile after session storage succeeds.
 import { useRef, useState } from 'react';
 import { Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';

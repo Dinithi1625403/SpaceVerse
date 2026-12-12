@@ -1,3 +1,4 @@
+// Check hydration guards, account-independent preferences, and palette contrast.
 import reducer, { requestThemeHydration, restoreTheme, setTheme, toggleTheme, selectThemeMode, selectIsDark } from './themeSlice';
 import { clearAuthenticatedUser, setAuthenticatedUser } from '../features/auth/authSlice';
 import { getTheme } from './tokens';

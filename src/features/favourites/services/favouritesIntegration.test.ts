@@ -1,3 +1,4 @@
+// Verify a fresh store restores favourites from persisted JSON metadata.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer, { setAuthenticatedUser } from '../../auth/authSlice';

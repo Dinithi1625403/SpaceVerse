@@ -1,3 +1,4 @@
+// Connect feature reducers, API caching, and persistence listeners to the shared store.
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer from '../features/auth/authSlice';
 import { spaceApi } from '../features/discovery/services/spaceAPI';

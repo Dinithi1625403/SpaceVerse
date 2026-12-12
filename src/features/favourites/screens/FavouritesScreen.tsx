@@ -1,3 +1,4 @@
+// Browse saved articles and surface retained personal notes alongside favourites.
 import { FlatList, Text, View } from 'react-native';
 import { useMemo, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';

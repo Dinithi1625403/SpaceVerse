@@ -1,3 +1,4 @@
+// Manage persistent photo copies within validated account and article directories.
 import { Directory, File, Paths } from 'expo-file-system';
 import { nanoid } from '@reduxjs/toolkit';
 import { PHOTO_BYTE_LIMIT, type NoteEntries, type PhotoAttachment } from '../notesTypes';
@@ -10,15 +11,18 @@ export interface PhotoStorage {
   cleanup(userId: number, entries: NoteEntries): Promise<void>;
 }
 function ownedFile(userId: number, articleId: number, photo: PhotoAttachment) {
+  // Validate ownership before resolving a stored path inside the photo directory.
   if (!validPhotoPath(userId, articleId, photo.id, photo.path)) throw new Error('Invalid photograph path.');
   return new File(Paths.document, 'orbit-photos', ...photo.path.split('/'));
 }
 export function resolvePhotoUri(userId: number, articleId: number, photo: PhotoAttachment): string | undefined {
+  // Missing files and invalid paths have no displayable URI.
   try { const file = ownedFile(userId, articleId, photo); return file.exists ? file.uri : undefined; }
   catch { return undefined; }
 }
 export const photoStorage: PhotoStorage = {
   async copy(userId, articleId, source) {
+    // Store a relative path so attachments do not depend on the document directory's URI.
     const id = nanoid();
     const photo: PhotoAttachment = { id, path: `user-${userId}/article-${articleId}/${id}.${source.extension}`, createdAt: new Date().toISOString() };
     const destination = ownedFile(userId, articleId, photo);
@@ -26,6 +30,7 @@ export const photoStorage: PhotoStorage = {
     directory.create({ intermediates: true, idempotent: true });
     try {
       await new File(source.uri).copy(destination);
+      // Check the stored copy before accepting it as an attachment.
       if (!destination.exists || destination.size <= 0) throw new Error('The photograph copy is missing or empty.');
       if (destination.size > PHOTO_BYTE_LIMIT) throw new Error('Choose an image smaller than 8 MB.');
       return photo;
@@ -45,6 +50,7 @@ export const photoStorage: PhotoStorage = {
     if (!Number.isSafeInteger(userId) || userId <= 0) throw new Error('Invalid account ID.');
     const root = new Directory(Paths.document, 'orbit-photos', `user-${userId}`);
     if (!root.exists) return;
+    // Preserve photos still referenced by notes; other recognized copies can be removed.
     const referenced = new Set(Object.values(entries).flatMap((entry) => entry.photos.map((photo) => photo.path)));
     // Only exact app-generated filenames in this account's article directories.
     for (const directory of root.list()) {

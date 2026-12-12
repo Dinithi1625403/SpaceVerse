@@ -1,3 +1,4 @@
+// Check secure storage keys and propagation of write or deletion failures.
 import * as SecureStore from 'expo-secure-store';
 import { getToken, removeToken, saveToken } from './tokenStorage';
 jest.mock('expo-secure-store', () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));

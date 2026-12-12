@@ -1,3 +1,4 @@
+// Expose discovery, favourites, notes, and profile as primary navigation tabs.
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Feather } from '@expo/vector-icons';
 import HomeStack from './HomeStack';

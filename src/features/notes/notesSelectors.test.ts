@@ -1,3 +1,4 @@
+// Check note search, sorting, content filters, and account-scoped statistics.
 import { queryNotes, selectNotesStats } from './notesSelectors';
 import notesReducer, { restoreNotes } from './notesSlice';
 import { setAuthenticatedUser } from '../auth/authSlice';

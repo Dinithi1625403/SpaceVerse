@@ -1,3 +1,4 @@
+// Check request fields, response validation, and distinct authentication failures.
 import { AuthApiError, getCurrentUser, loginUser, registerUser } from './authApi';
 const mockFetch = jest.fn();
 const user = { id: 1, username: 'emilys', firstName: 'Emily', lastName: 'Johnson', email: 'emily@example.com' };

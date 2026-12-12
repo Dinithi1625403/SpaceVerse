@@ -1,3 +1,4 @@
+// Use Expo registration to share the app entry point across development and native builds.
 import { registerRootComponent } from 'expo';
 
 import App from './App';

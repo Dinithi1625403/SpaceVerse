@@ -1,3 +1,4 @@
+// Migrate legacy notes only after validating and verifying the new stored copy.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { NoteEntries } from '../notesTypes';
 

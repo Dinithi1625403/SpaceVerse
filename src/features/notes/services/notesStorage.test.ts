@@ -1,3 +1,4 @@
+// Check note validation, account isolation, metadata round trips, and storage failures.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { notesKey, notesStorage, validateNotes } from './notesStorage';
 import { validNote, type NoteEntries } from '../notesTypes';

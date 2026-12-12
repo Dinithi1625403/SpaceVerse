@@ -1,3 +1,4 @@
+// Manage account favourites with hydration guards and revision-aware save status.
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { clearAuthenticatedUser, setAuthenticatedUser } from '../auth/authSlice';
 import type { SpaceArticle } from '../discovery/types/article';

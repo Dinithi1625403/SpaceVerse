@@ -1,3 +1,4 @@
+// Check preference round trips, invalid values, and recoverable storage failures.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { themeStorage, THEME_KEY } from './themeStorage';
 

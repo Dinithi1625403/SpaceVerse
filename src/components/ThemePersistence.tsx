@@ -1,3 +1,4 @@
+// Gate startup on theme restoration and expose recoverable preference errors.
 import { useEffect, type ReactNode } from 'react';
 import { ActivityIndicator, Appearance, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

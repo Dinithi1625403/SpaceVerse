@@ -1,3 +1,4 @@
+// Check metadata whitelisting, deduplication, account keys, and storage failures.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { favouritesStorage, favouritesStorageKey } from './favouritesStorage';
 

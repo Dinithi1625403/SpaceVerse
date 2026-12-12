@@ -1,3 +1,4 @@
+// Filter loaded article metadata by search text and keyword-based categories.
 import type { SpaceArticle } from '../types/article';
 export const categories = ['All', 'Astronomy', 'Space Missions', 'NASA', 'SpaceX', 'Science', 'Technology'] as const;
 export type ArticleCategory = typeof categories[number];
