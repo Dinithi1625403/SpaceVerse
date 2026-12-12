@@ -36,8 +36,8 @@ export default function LoginScreen({ navigation, route }: NativeStackScreenProp
   <AppInput label="Username" icon="user" value={username} onChangeText={setUsername} error={errors.username} editable={!loading} autoComplete="username" />
   <AppInput label="Password" icon="lock" password value={password} onChangeText={setPassword} error={errors.password} editable={!loading} autoComplete="current-password" onSubmitEditing={() => void handleLogin()} />
   {!!error && <Text accessibilityLiveRegion="polite" style={ui.error}>{error}</Text>}
-  <AppButton title="Sign In" loading={loading} onPress={() => void handleLogin()} />
-  <Text style={ui.body}>Demo account: emilys / emilyspass</Text>
-  <AppButton title="Create an account" secondary disabled={loading} onPress={() => navigation.navigate('Register')} />
+  <AppButton title="Sign In" icon="arrow-right" loading={loading} onPress={() => void handleLogin()} />
+  <Text style={[ui.caption, { textAlign: 'center' }]}>Demo account: emilys / emilyspass</Text>
+  <AppButton title="Create an account" icon="user-plus" secondary disabled={loading} onPress={() => navigation.navigate('Register')} />
  </AuthLayout>;
 }

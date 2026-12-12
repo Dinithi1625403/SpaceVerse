@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { ImageBackground, KeyboardAvoidingView, Platform, ScrollView, Text, View, StyleSheet } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, Text, View, StyleSheet } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { radius, spacing, useTheme } from '../theme';
 import ThemeToggle from './ThemeToggle';
@@ -7,19 +8,28 @@ export default function AuthLayout({ title, subtitle, children }: { title: strin
  const { colors, ui } = useTheme();
  return <SafeAreaView style={ui.screen} edges={['top', 'bottom']}>
   <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-   <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={ui.content}>
-    <View style={{ alignItems: 'flex-end' }}><ThemeToggle /></View>
-    <ImageBackground source={require('../../assets/images/saturn.jpg')} imageStyle={{ borderRadius: radius.md }} style={[styles.hero, { backgroundColor: colors.placeholder }]}>
-     <View style={[styles.overlay, { backgroundColor: colors.overlay }]}><Text style={[ui.label, { color: colors.imageAccent }]}>A UNIVERSE TO DISCOVER</Text><Text style={[styles.brand, { color: colors.onImage }]}>orbit<Text style={{ color: colors.imageAccent }}>.</Text></Text></View>
-    </ImageBackground>
-    <Text style={ui.heading}>{title}</Text><Text style={ui.body}>{subtitle}</Text>
-    {children}
+   <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={ui.content}>
+    <View style={styles.topbar}>
+     <View style={ui.row}><View style={ui.iconWell}><Feather name="compass" size={26} color={colors.secondary} accessible={false} /></View><Text style={[ui.heading, { letterSpacing: -1 }]}>orbit<Text style={{ color: colors.secondary }}>.</Text></Text></View>
+     <ThemeToggle />
+    </View>
+    <View style={[styles.hero, { backgroundColor: colors.placeholder }]}>
+     <Image source={require('../../assets/images/saturn.jpg')} style={StyleSheet.absoluteFill} resizeMode="cover" accessible={false} />
+     <View style={[styles.overlay, { backgroundColor: colors.overlay, backgroundImage: colors.imageGradient }]}>
+      <Text style={[ui.label, { color: colors.imageAccent }]}>SPACE. SCIENCE. POSSIBILITY.</Text>
+      <Text style={[ui.title, { color: colors.onImage }]}>Explore beyond{'\n'}the ordinary.</Text>
+     </View>
+    </View>
+    <View style={[ui.panel, { gap: spacing.md }]}>
+     <View style={{ gap: spacing.sm }}><Text accessibilityRole="header" style={ui.heading}>{title}</Text><Text style={ui.body}>{subtitle}</Text></View>
+     {children}
+    </View>
    </ScrollView>
   </KeyboardAvoidingView>
  </SafeAreaView>;
 }
 const styles = StyleSheet.create({
- hero: { height: 200, justifyContent: 'flex-end', borderRadius: radius.md, overflow: 'hidden' },
- overlay: { padding: spacing.lg },
- brand: { fontSize: 48, fontWeight: '700', letterSpacing: -2 },
+ topbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+ hero: { borderRadius: radius.lg, overflow: 'hidden' },
+ overlay: { padding: spacing.lg, minHeight: 174, justifyContent: 'flex-end', gap: spacing.sm },
 });

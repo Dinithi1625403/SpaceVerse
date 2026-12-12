@@ -36,8 +36,9 @@ export default function RegisterScreen({ navigation }: NativeStackScreenProps<Au
  return <AuthLayout title="Begin your journey" subtitle="Create a demo explorer profile.">
   <Text style={ui.body}>Demo only: DummyJSON simulates registration. New accounts are not stored and cannot be used to sign in.</Text>
   {fields.map(({ key, label, icon }) => <AppInput key={key} label={label} icon={icon} value={form[key]} onChangeText={value => setForm(current => ({ ...current, [key]: value }))} error={errors[key]} password={key === 'password' || key === 'confirmPassword'} keyboardType={key === 'email' ? 'email-address' : 'default'} autoCapitalize={key === 'firstName' || key === 'lastName' ? 'words' : 'none'} editable={!loading} />)}
+  <Text style={ui.caption}>Use at least 8 characters for your password. Enter the same password in both fields.</Text>
   {!!error && <Text accessibilityLiveRegion="polite" style={ui.error}>{error}</Text>}
-  <AppButton title="Create demo profile" onPress={() => void submit()} loading={loading} />
-  <AppButton title="Back to Sign In" secondary disabled={loading} onPress={() => navigation.goBack()} />
+  <AppButton title="Create demo profile" icon="user-plus" onPress={() => void submit()} loading={loading} />
+  <AppButton title="Back to Sign In" icon="arrow-left" secondary disabled={loading} onPress={() => navigation.goBack()} />
  </AuthLayout>;
 }
