@@ -20,7 +20,7 @@ export default function LogoutButton() {
   catch (error) { Alert.alert('Logout failed', error instanceof Error ? error.message : 'Please retry.'); }
   finally { pending.current = false; setBusy(false); }
  }
- return <Pressable accessibilityRole="button" accessibilityLabel="Log out" disabled={busy} onPress={() => Alert.alert('Leave Orbit?', 'You will need to sign in again.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Log out', style: 'destructive', onPress: () => void logout() }])} style={{ width: 48, height: 48, justifyContent: 'center', alignItems: 'center' }}>
+ return <Pressable accessibilityRole="button" accessibilityLabel="Log out" accessibilityState={{ disabled: busy, busy }} disabled={busy} onPress={() => Alert.alert('Leave Orbit?', 'You will need to sign in again.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Log out', style: 'destructive', onPress: () => void logout() }])} style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 12, backgroundColor: pressed ? colors.elevated : colors.background, justifyContent: 'center', alignItems: 'center' })}>
   {busy ? <ActivityIndicator color={colors.secondary} /> : <Feather name="log-out" size={22} color={colors.text} />}
  </Pressable>;
 }

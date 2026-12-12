@@ -7,11 +7,12 @@ type Props = TextInputProps & { label: string; error?: string; password?: boolea
 export default function AppInput({ label, error, password = false, icon, ...props }: Props) {
  const { colors, ui, isDark } = useTheme();
  const [visible, setVisible] = useState(false);
+ const [focused, setFocused] = useState(false);
  return <View style={{ gap: spacing.sm }}>
-  <Text style={{ color: colors.text, fontSize: 14 }}>{label}</Text>
-  <View style={[styles.field, { backgroundColor: colors.input, borderColor: error ? colors.error : colors.border }]}>
+  <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600' }}>{label}</Text>
+  <View style={[styles.field, { backgroundColor: colors.input, borderColor: error ? colors.error : focused ? colors.secondary : colors.border }]}>
    <Feather name={icon} size={20} color={colors.muted} />
-   <TextInput {...props} accessibilityLabel={label} style={[styles.input, { color: colors.text }]} placeholderTextColor={colors.muted} selectionColor={colors.primary} keyboardAppearance={isDark ? 'dark' : 'light'} secureTextEntry={password && !visible} autoCapitalize={props.autoCapitalize ?? 'none'} autoCorrect={false} />
+   <TextInput {...props} onFocus={(event) => { setFocused(true); props.onFocus?.(event); }} onBlur={(event) => { setFocused(false); props.onBlur?.(event); }} accessibilityLabel={label} accessibilityHint={error} style={[ui.input, styles.input]} placeholderTextColor={colors.muted} selectionColor={colors.primary} keyboardAppearance={isDark ? 'dark' : 'light'} secureTextEntry={password && !visible} autoCapitalize={props.autoCapitalize ?? 'none'} autoCorrect={false} />
    {password && <Pressable accessibilityRole="button" accessibilityLabel={visible ? 'Hide ' + label : 'Show ' + label} onPress={() => setVisible(!visible)} style={styles.toggle}><Feather name={visible ? 'eye-off' : 'eye'} size={20} color={colors.muted} /></Pressable>}
   </View>
   {!!error && <Text accessibilityLiveRegion="polite" style={ui.error}>{error}</Text>}
@@ -19,6 +20,6 @@ export default function AppInput({ label, error, password = false, icon, ...prop
 }
 const styles = StyleSheet.create({
  field: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: radius.sm, paddingLeft: spacing.md },
- input: { flex: 1, minWidth: 0, minHeight: 52, fontSize: 16, padding: spacing.md },
+ input: { flex: 1, minWidth: 0 },
  toggle: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
 });
