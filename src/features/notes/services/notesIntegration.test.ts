@@ -274,3 +274,4 @@ test('retained content can be edited after removing a favourite, and deleting te
   expect(selectPersonalNote(app.store.getState(), 42)).toBe('');
   expect(selectPhotoCount(app.store.getState(), 42)).toBe(1);
 });
+
