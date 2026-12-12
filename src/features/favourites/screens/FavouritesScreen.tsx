@@ -28,19 +28,22 @@ export default function FavouritesScreen({ navigation }: Props) {
       contentContainerStyle={ui.content}
       ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
       ListHeaderComponent={<View style={{ gap: spacing.md, marginBottom: spacing.md }}>
-        <Text style={ui.label}>YOUR CORNER OF THE COSMOS</Text>
-        <Text style={ui.title}>My Favourites</Text>
-        {ready && <Text style={ui.body}>{count} saved {count === 1 ? 'article' : 'articles'}</Text>}
+        <View style={[ui.panel, { backgroundImage: colors.gradient }]}>
+          <View style={ui.row}><View style={ui.iconWell}><Feather name="heart" size={26} color={colors.secondary} accessible={false} /></View><Text style={[ui.label, { flexShrink: 1 }]}>YOUR CORNER OF THE COSMOS</Text></View>
+          <Text accessibilityRole="header" style={ui.title}>My Favourites</Text>
+          <Text style={ui.body}>Stories worth keeping. Thoughts that make them yours.</Text>
+          {ready && <View style={ui.badge}><Text style={ui.badgeText}>{count} saved {count === 1 ? 'article' : 'articles'}</Text></View>}
+        </View>
         <FavouritesStatus />
         <JournalStatus />
       </View>}
       renderItem={({ item }) => <SpaceCard item={item} onPress={() => navigation.navigate('Details', { id: item.id })}><JournalPreview articleId={item.id} onPress={() => navigation.navigate('Details', { id: item.id, section: 'journal' })} /></SpaceCard>}
       ListFooterComponent={<RetainedJournal onOpen={(id) => navigation.navigate('Details', { id })} />}
-      ListEmptyComponent={ready ? <View style={[ui.panel, { alignItems: 'center' }]}>
-        <Feather name="heart" size={48} color={colors.secondary} />
+      ListEmptyComponent={ready ? <View style={[ui.state, { alignItems: 'center' }]}>
+        <View style={ui.iconWell}><Feather name="heart" size={28} color={colors.secondary} accessible={false} /></View>
         <Text style={ui.heading}>Keep a little wonder</Text>
         <Text style={[ui.body, { textAlign: 'center' }]}>No articles saved yet. Tap Save on any story to add it to your collection.</Text>
-        <AppButton title="Explore Articles" onPress={() => navigation.navigate('HomeTab', { screen: 'Home' })} />
+        <AppButton title="Explore Articles" icon="compass" onPress={() => navigation.navigate('HomeTab', { screen: 'Home' })} />
       </View> : undefined}
     />
   </SafeAreaView>;

@@ -25,14 +25,17 @@ export default function HomeScreen({ navigation }: NativeStackScreenProps<HomeSt
       refreshControl={<RefreshControl refreshing={isFetching && !!data} onRefresh={() => { void refetch(); }} tintColor={colors.secondary} colors={[colors.secondary]} progressBackgroundColor={colors.surface} />}
       ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
       ListHeaderComponent={<View style={{ gap: spacing.md, marginBottom: spacing.md }}>
-        <Text style={ui.label}>YOUR DAILY PERSPECTIVE</Text>
-        <Text style={ui.title}>Stay curious,{'\n'}{user?.firstName || 'explorer'}.</Text>
-        <Text style={ui.body}>A little closer to the extraordinary.</Text>
+        <View style={[ui.panel, { backgroundImage: colors.gradient, gap: spacing.sm }]}>
+          <Text style={ui.label}>YOUR DAILY PERSPECTIVE</Text>
+          <Text style={ui.body}>Welcome back, {user?.firstName || 'explorer'}.</Text>
+          <Text accessibilityRole="header" style={ui.title}>Discover Space</Text>
+          <Text style={ui.body}>Big ideas. New frontiers. Your next discovery starts here.</Text>
+        </View>
         <FavouritesStatus />
-        <Text style={ui.heading}>{offset === 0 ? 'Latest from space' : 'More discoveries'}</Text>
+        <Text accessibilityRole="header" style={ui.heading}>{offset === 0 ? 'Latest from space' : 'More discoveries'}</Text>
         {data && isError && <ArticleState title="Could not refresh" message="Your loaded stories are still available. Try again when connected." onRetry={() => { void refetch(); }} />}
       </View>}
-      renderItem={({ item }) => <SpaceCard item={item} onPress={() => navigation.navigate('Details', { id: item.id })} />}
+      renderItem={({ item, index }) => <SpaceCard item={item} featured={offset === 0 && index === 0} onPress={() => navigation.navigate('Details', { id: item.id })} />}
       ListEmptyComponent={isLoading || isFetching ? <ArticleState title="Exploring the latest stories" loading /> : isError ?
         <ArticleState title="Unable to reach space news" message="Check your connection and try again." onRetry={() => { void refetch(); }} /> :
         <ArticleState title="A quiet moment in space" message="No stories are available right now. Pull down to check again." />}

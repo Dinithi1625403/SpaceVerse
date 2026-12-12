@@ -26,7 +26,7 @@ export default function FavouriteButton({ article }: { article: SpaceArticle }) 
       opacity: !ready || pressed ? 0.6 : 1,
     })}
   >
-    <Feather name="heart" size={20} color={saved ? colors.favourite : colors.muted} />
-    <Text style={{ color: saved ? colors.favourite : colors.text }}>{saved ? 'Saved' : 'Save'}</Text>
+    <Feather name={saved ? 'check' : 'heart'} size={20} color={saved ? colors.favourite : colors.muted} accessible={false} />
+    <Text style={{ color: saved ? colors.favourite : colors.text, fontWeight: '600' }}>{saved ? 'Saved' : 'Save'}</Text>
   </Pressable>;
 }

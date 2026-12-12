@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, ScrollView, Text, type ScrollViewInstance } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { FavouritesStackParamList, HomeStackParamList } from '../../../navigation/types';
@@ -17,7 +18,7 @@ import JournalSection from '../../journal/components/JournalSection';
 
 type DetailsProps = NativeStackScreenProps<HomeStackParamList, 'Details'> | NativeStackScreenProps<FavouritesStackParamList, 'Details'>;
 export default function DetailsScreen({ route, navigation }: DetailsProps) {
- const { ui } = useTheme();
+ const { colors, ui } = useTheme();
   const id = route.params.id;
   const journalFirst = route.params.section === 'journal';
   const scroll = useRef<ScrollViewInstance>(null);
@@ -52,20 +53,19 @@ export default function DetailsScreen({ route, navigation }: DetailsProps) {
           <ArticleState title="Unable to load this story" message="Check your connection and try again." onRetry={() => { void refetch(); }} /> :
           <ArticleState title="Article unavailable" /> : <>
             <ArticleImage key={id} uri={item.image_url} title={item.title || 'Space article'} style={ui.hero} />
-            <Text style={ui.label}>{item.news_site || 'Space news'}</Text>
-            <Text style={ui.title}>{item.title || 'Untitled article'}</Text>
-            <Text style={ui.body}>{formatPublicationDate(item.published_at)}</Text>
+            <View style={ui.row}><View style={ui.badge}><Text style={ui.badgeText}>{item.news_site || 'Space news'}</Text></View><Feather name="clock" size={16} color={colors.muted} accessible={false} /><Text style={ui.caption}>{formatPublicationDate(item.published_at)}</Text></View>
+            <Text accessibilityRole="header" style={ui.title}>{item.title || 'Untitled article'}</Text>
             <FavouritesStatus />
             <FavouriteButton article={item} />
             {validId && !journalFirst && <JournalSection articleId={id} article={item} />}
-            <Text style={ui.body}>{item.summary || 'No summary is available. Read the original article for more information.'}</Text>
+            <View style={{ gap: 8 }}><Text style={ui.label}>THE STORY</Text><Text style={ui.reading}>{item.summary || 'No summary is available. Read the original article for more information.'}</Text></View>
             {!currentData && isFetching && <Text style={ui.body}>Showing saved information while checking the latest article.</Text>}
             {isError && <ArticleState title="Live article could not be loaded" message="Your saved information and personal journal are still available." onRetry={() => { void refetch(); }} />}
-            {url ? <AppButton title="Read original article" loading={opening} onPress={() => { void openOriginal(); }} /> : <Text style={ui.body}>Original article link unavailable.</Text>}
+            {url ? <AppButton title="Read original article" icon="external-link" loading={opening} onPress={() => { void openOriginal(); }} /> : <Text style={ui.body}>Original article link unavailable.</Text>}
             {linkError && <Text accessibilityRole="alert" style={ui.error}>{linkError}</Text>}
           </>}
         {validId && !journalFirst && !item && <JournalSection articleId={id} article={item} />}
-        <AppButton title="Back to discoveries" secondary onPress={() => navigation.goBack()} />
+        <AppButton title="Back to discoveries" icon="arrow-left" secondary onPress={() => navigation.goBack()} />
       </ScrollView>
     </KeyboardAvoidingView>
   </SafeAreaView>;

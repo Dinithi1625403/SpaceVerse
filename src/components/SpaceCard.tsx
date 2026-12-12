@@ -7,22 +7,24 @@ import ArticleImage from '../features/discovery/components/ArticleImage';
 import { formatPublicationDate } from '../features/discovery/utils/article';
 import FavouriteButton from './FavouriteButton';
 
-type SpaceCardProps = { item: SpaceArticle; onPress: () => void; children?: ReactNode };
-export default function SpaceCard({ item, onPress, children }: SpaceCardProps) {
+type SpaceCardProps = { item: SpaceArticle; onPress: () => void; children?: ReactNode; featured?: boolean };
+export default function SpaceCard({ item, onPress, children, featured = false }: SpaceCardProps) {
  const { colors, ui } = useTheme();
- return <View style={[ui.panel, { padding: 0, overflow: 'hidden' }]}>
+ return <View style={[ui.card, { padding: spacing.sm }]}>
   <Pressable accessibilityRole="button" accessibilityLabel={'Explore ' + (item.title || 'space article')} onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
-   <ArticleImage uri={item.image_url} title={item.title || 'Space article'} style={{ width: '100%', height: 190 }} />
-   <View style={{ padding: spacing.lg, gap: spacing.sm }}>
-    <Text style={ui.label}>{item.news_site || 'Space news'}</Text><Text style={ui.heading}>{item.title || 'Untitled article'}</Text>
-    <Text style={ui.body}>{formatPublicationDate(item.published_at)}</Text>
+   <ArticleImage uri={item.image_url} title={item.title || 'Space article'} style={[ui.cardImage, featured && { aspectRatio: 1.5 }]} />
+   <View style={{ padding: spacing.md, gap: spacing.sm }}>
+    {featured && <View style={ui.row}><Feather name="star" size={16} color={colors.secondary} accessible={false} /><Text style={ui.label}>IN THE SPOTLIGHT</Text></View>}
+    <View style={ui.badge}><Text style={ui.badgeText} numberOfLines={1}>{item.news_site || 'Space news'}</Text></View>
+    <Text style={featured ? ui.heading : ui.cardTitle} numberOfLines={3}>{item.title || 'Untitled article'}</Text>
+    <View style={ui.row}><Feather name="clock" size={14} color={colors.muted} accessible={false} /><Text style={ui.caption}>{formatPublicationDate(item.published_at)}</Text></View>
     <Text style={ui.body} numberOfLines={2}>{item.summary || 'Open this story to learn more.'}</Text>
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}><Text style={{ color: colors.secondary, fontSize: 16 }}>Explore story</Text><Feather name="arrow-up-right" size={20} color={colors.secondary} /></View>
+    <View style={ui.row}><Text style={ui.badgeText}>Explore story</Text><Feather name="arrow-up-right" size={18} color={colors.secondary} accessible={false} /></View>
    </View>
   </Pressable>
-  <View style={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, alignItems: 'flex-start' }}>
+  <View style={{ paddingHorizontal: spacing.md, paddingBottom: spacing.md, alignItems: 'flex-start' }}>
    <FavouriteButton article={item} />
   </View>
-  {children && <View style={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.lg }}>{children}</View>}
+  {children && <View style={{ marginHorizontal: spacing.sm, padding: spacing.md, borderRadius: 16, backgroundColor: colors.journal, borderWidth: 1, borderColor: colors.border }}>{children}</View>}
  </View>;
 }
