@@ -146,7 +146,7 @@ npx expo install --check
 npx expo export --platform android --output-dir .cache/audit-android
 ```
 
-Actual audit results, 12 December 2026: **22 suites / 160 tests passed**, zero failing tests; TypeScript and lint passed; Expo Doctor 20/20; SDK dependencies compatible; Android production Hermes export succeeded. Coverage: statements 88.25%, branches 81.79%, functions 85.66%, lines 90.99% of files exercised by Jest (not a whole-source coverage guarantee). HTML report: `coverage/lcov-report/index.html` after the coverage command. See [TEST_REPORT.md](TEST_REPORT.md) for command evidence, initial failures and mandatory device checks.
+Latest UI regression results, 12 December 2026: **23 suites / 166 tests passed**, zero failing tests; TypeScript and lint passed; Expo Doctor 20/20. The earlier audit verified SDK compatibility and Android production Hermes export; these were not repeated for the UI phase. Historical pre-redesign coverage: statements 88.25%, branches 81.79%, functions 85.66%, lines 90.99% of exercised files (not current whole-source coverage). HTML report: `coverage/lcov-report/index.html` after running coverage. See [TEST_REPORT.md](TEST_REPORT.md) for command evidence, initial failures and mandatory device checks.
 
 Mocked unit/integration tests cover validation, secure session contracts, reducers, query endpoints/cache/errors, account isolation, storage races/failures, journal CRUD, camera permission/cancel branches and theme persistence. The journal navigation test mounts real navigators/screens; native services remain mocked.
 
@@ -162,6 +162,6 @@ Use [DEMO_SCRIPT.md](DEMO_SCRIPT.md) for the narrated demonstration (under three
 
 ## Image credits
 
-Bundled Saturn image: NASA/JPL/Space Science Institute, PIA11141. Earth asset: NASA, PIA18033. [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). No NASA endorsement is implied.
+Bundled Saturn image: NASA/JPL/Space Science Institute, [Saturn … Four Years On, PIA11141](https://science.nasa.gov/photojournal/saturn-four-years-on/), reused for the authentication hero and missing-article fallback. Earth asset: NASA, PIA18033. No new image downloads were added for the redesign. Real article image rights belong to their respective publishers; access to the news API does not grant a blanket reuse licence. Follow [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) and individual asset credits. No NASA endorsement is implied.
 
 Expo API references checked against [SDK 58](https://docs.expo.dev/versions/v58.0.0/), [FileSystem](https://docs.expo.dev/versions/v58.0.0/sdk/filesystem/) and [ImagePicker](https://docs.expo.dev/versions/v58.0.0/sdk/imagepicker/).

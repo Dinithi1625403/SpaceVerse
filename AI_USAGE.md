@@ -88,3 +88,9 @@ These are observations the student can evaluate, not a claim about personal lear
 7. **Policy review:** check the actual university AI-disclosure requirements and ensure this record and any required prompt appendix comply.
 
 No personal reflection, student correction, manual contribution, screenshot or grade has been invented. Local commits preserve history and nothing is automatically pushed.
+
+## UI refinement phase — 12 December 2026
+
+The user explicitly requested a visual redesign while preserving all existing functionality. AI inspected active screens/shared components/navigation/theme tokens and consulted Expo SDK 58, React Native 0.88 style/interaction documentation and the existing NASA Saturn asset source/usage guidelines. It modified presentation in the theme, shared controls, authentication screens, discovery cards/Home/Details, Favourites, journal/photo components and navigator styling. Business reducers, session/API/storage services, routes and dependencies were unchanged. Existing artwork was reused; no generated screenshots, fake articles, heavy animations or extra native libraries were added. Native React Native backgroundImage gradients have solid-colour fallbacks.
+
+AI added six rendered control regressions across dark/light modes and extended existing contrast assertions to the journal surface. A new test initially used a matcher absent from the installed testing library; AI replaced that new assertion with its supported equivalent. All existing assertions/tests were retained. Actual final checks: TypeScript and ESLint passed; 23 suites / 166 tests passed; Expo Doctor 20/20. Coverage, live HTTP and Android export were not rerun in this phase. Test modules mock native behavior; no phone/emulator or visual screenshot inspection was performed. Final layout, large fonts, keyboard, camera permissions and physical persistence still need the checklist in TEST_REPORT.md. No personal student review or device result is invented.

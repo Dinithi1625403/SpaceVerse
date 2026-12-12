@@ -100,3 +100,46 @@ Typecheck/lint/test logs are `.cache/submission-typecheck.log`, `.cache/submissi
 Repository cleanliness review checked tracked filenames, ignore behavior for dependencies/caches/env/debug output and bounded tracked-text patterns for private keys, provider tokens and JWT-like values. No matching suspected credential patterns found; only bundled app icons/NASA artwork are tracked images. No personal photo exports or generated dependency/cache directories were tracked. This is not an exhaustive security scan or historical secret audit. Documentation references to local files were checked; planned screenshots remain plain text destinations without broken image embeds. No application screenshot exists yet; docs/screenshots/.gitkeep only preserves the directory.
 
 Configured origin: https://github.com/Dinithi1625403/SpaceVerse. Public/anonymous access could not be confirmed by browser fetch. The PDF remains absent. Fresh-clone installation, actual Android checks, screenshot capture, personal reflection, demo recording/upload, any signed build and final university submission are still NOT RUN. Follow SUBMISSION_CHECKLIST.md and DEMO_SCRIPT.md.
+
+## UI redesign regression — 12 December 2026
+
+Observed source-level problems: repeated large heading styles, weak hierarchy between metadata/body/actions, excessive auth/card padding, detached journal presentation, percentage-based photo tiles vulnerable to crowding, and a photo modal relying on a fixed top inset. No device layout failure is claimed from inspection alone.
+
+Presentation changes: centralized type/weight/icon/control/card/input/photo/navigation styles; navy/lavender journal surfaces and subtle native gradients; a compact branded Saturn authentication hero and focused form panel; input focus borders; labelled loading/icon actions; real first-article spotlight; source/date badges and editorial summary typography; collection header/count/journal preview; distinct My Space Journal, compact note/photo headings and destructive actions; wrapping photo tiles/actions; safe-area full-size preview without a forced fade; active tab surfaces and consistent headers. Journal-first navigation remains intact. No business service, reducer, route type, dependency or bundled asset changed.
+
+| Final command / check | Result |
+| --- | --- |
+| npm.cmd run typecheck | PASS, exit 0 |
+| npm.cmd run lint | PASS, exit 0; no errors/warnings |
+| npm.cmd test -- --watch=false --runInBand --json --outputFile=.cache/ui-tests.json | PASS, exit 0: 23 suites / 166 tests, zero failures |
+| npx.cmd --yes expo-doctor | PASS, exit 0: 20/20 using project-local npm cache and EXPO_NO_CACHE=1 |
+| git diff --check | PASS |
+| Native/device visual, keyboard, permissions and physical restart checks | NOT RUN |
+| New coverage, live HTTP and Android export | NOT RUN this phase; earlier results are historical |
+
+All 160 previous tests passed after the redesign. Six new mounted tests exercise icon-action labels, loading actions retaining their accessible name/blocking another submission, and reversible password visibility/inline validation in both themes. Existing contrast checks now include journal backgrounds. The first typecheck of the new test found an unavailable matcher; its assertion was corrected to the installed library's supported toHaveProp form, then checks passed. Existing tests/assertions were not weakened. Raw logs: `.cache/ui-typecheck.log`, `.cache/ui-lint.log`, `.cache/ui-tests.log`; test JSON: `.cache/ui-tests.json`.
+
+Changed source groups (exact files):
+
+- `src/theme/{tokens.ts,colors.ts,index.ts,themeSlice.test.ts}`.
+- `src/components/{AppButton.tsx,AppInput.tsx,AuthLayout.tsx,SpaceCard.tsx,FavouriteButton.tsx,ThemeToggle.tsx,LogoutButton.tsx,LoadingScreen.tsx}`; new `controls.test.tsx`.
+- `src/features/auth/screens/{LoginScreen.tsx,RegisterScreen.tsx}`.
+- `src/features/discovery/screens/{HomeScreen.tsx,DetailsScreen.tsx}` and `components/ArticleState.tsx`.
+- `src/features/favourites/screens/FavouritesScreen.tsx`.
+- `src/features/journal/components/{JournalPreview.tsx,JournalSection.tsx,NoteEditor.tsx,PhotoAttachments.tsx,RetainedJournal.tsx}`.
+- `src/navigation/{HomeStack.tsx,FavouritesStack.tsx,MainTabs.tsx}`.
+- README.md, AI_USAGE.md and this report record current results/attribution. No dependencies installed.
+
+Accessibility/performance: 48-point icon controls, 52-point minimum shared buttons, expanding text/buttons, explicit loading labels, decorative icons excluded where appropriate, focus/error cues and safe-area photo preview. Cards and camera/gallery actions remain separate press targets; lists remain virtualized without nested scrolling/new requests. Theme StyleSheets are cached once, imagery remains local fallback/real API, no Base64 or animation libraries introduced. This is not a full accessibility certification. Gradients/shadows, photo decoding and native theme behavior need actual device inspection; solid surfaces remain usable if decorative gradients are unsupported.
+
+Image evidence: existing Saturn PIA11141, NASA/JPL/Space Science Institute; source and usage links in README. No fake imagery/screenshots or newly downloaded assets. Article images remain supplied by the real API.
+
+UI-specific device checklist (all pending, in addition to the earlier full regression checklist):
+
+- [ ] On a small Android phone, open Login/Register with keyboard and large system font; every field, error, submit and navigation control remains reachable.
+- [ ] In both themes, inspect hero overlays, source badges, long titles, featured card, safe areas, headers/tabs and loading/error/empty panels; pull-refresh and pagination still work.
+- [ ] Check TalkBack order/labels, password toggles, loading button name and separate Save/card navigation targets.
+- [ ] Favourites → Add/Edit Note & Photos opens the journal first; create/edit/delete notes and verify no clipped buttons/counter at large font sizes.
+- [ ] Attach camera/gallery images, inspect wrapping tiles/actions, preview/close with device cutouts/navigation bars and remove individual copies. Check permission/cancellation errors.
+- [ ] Toggle theme while editing without losing the draft; save content, fully restart, verify session/favourites/notes/photos/theme; switch accounts and verify isolation.
+- [ ] Re-capture the planned submission screenshots from the actual redesigned app and rehearse the demo. No device screenshots were produced by this phase.
