@@ -1,10 +1,11 @@
 import { Alert, Text, View } from 'react-native';
 import AppButton from '../../../components/AppButton';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { spacing, ui } from '../../../theme';
+import { spacing, useTheme } from '../../../theme';
 import { changeJournal } from '../services/journalActions';
 
 export default function RetainedJournal({ onOpen }: { onOpen: (articleId: number) => void }) {
+ const { ui } = useTheme();
   const dispatch = useAppDispatch();
   const journal = useAppSelector((state) => state.journal);
   const favourites = useAppSelector((state) => state.favourites.articles);

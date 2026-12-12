@@ -3,9 +3,10 @@ import { Pressable, Text } from 'react-native';
 import type { SpaceArticle } from '../features/discovery/types/article';
 import { selectFavouritesReady, selectIsFavourite, toggleFavourite } from '../features/favourites/favouritesSlice';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { colors, radius, spacing } from '../theme';
+import { radius, spacing, useTheme } from '../theme';
 
 export default function FavouriteButton({ article }: { article: SpaceArticle }) {
+ const { colors } = useTheme();
   const dispatch = useAppDispatch();
   const saved = useAppSelector((state) => selectIsFavourite(state, article.id));
   const ready = useAppSelector(selectFavouritesReady);
@@ -21,11 +22,11 @@ export default function FavouriteButton({ article }: { article: SpaceArticle }) 
       minWidth: 48, minHeight: 48, paddingHorizontal: spacing.md,
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
       borderRadius: radius.sm, backgroundColor: saved ? colors.elevated : colors.surface,
-      borderWidth: 1, borderColor: saved ? colors.secondary : colors.border,
+      borderWidth: 1, borderColor: saved ? colors.favourite : colors.border,
       opacity: !ready || pressed ? 0.6 : 1,
     })}
   >
-    <Feather name="heart" size={20} color={saved ? colors.secondary : colors.muted} />
-    <Text style={{ color: saved ? colors.secondary : colors.text }}>{saved ? 'Saved' : 'Save'}</Text>
+    <Feather name="heart" size={20} color={saved ? colors.favourite : colors.muted} />
+    <Text style={{ color: saved ? colors.favourite : colors.text }}>{saved ? 'Saved' : 'Save'}</Text>
   </Pressable>;
 }

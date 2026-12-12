@@ -2,6 +2,8 @@ import { isValidElement, type ReactNode } from 'react';
 import SpaceCard from '../../../components/SpaceCard';
 import ArticleState from './ArticleState';
 
+jest.mock('../../../theme/useTheme', () => ({ useTheme: () => jest.requireActual<typeof import('../../../theme/tokens')>('../../../theme/tokens').getTheme('dark') }));
+
 function textContent(node: ReactNode): string {
   if (typeof node === 'string' || typeof node === 'number') return String(node);
   if (Array.isArray(node)) return node.map(textContent).join(' ');

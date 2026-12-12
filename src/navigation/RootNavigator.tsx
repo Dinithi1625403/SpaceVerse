@@ -1,16 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
-import { DarkTheme, NavigationContainer } from '@react-navigation/native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { clearAuthenticatedUser, selectIsAuthenticated, setAuthenticatedUser } from '../features/auth/authSlice';
 import { restoreSession } from '../features/auth/services/authSession';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import LoadingScreen from '../components/LoadingScreen';
-import { colors } from '../theme';
+import { useTheme } from '../theme';
 import AuthStack from './AuthStack';
 import MainTabs from './MainTabs';
 
-const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, primary: colors.primary, background: colors.background, card: colors.surface, text: colors.text, border: colors.border } };
 
 export default function RootNavigator() {
+ const { colors, isDark } = useTheme();
+ const theme = useMemo(() => ({ ...(isDark ? DarkTheme : DefaultTheme), colors: { ...(isDark ? DarkTheme : DefaultTheme).colors, primary: colors.primary, background: colors.background, card: colors.navigation, text: colors.text, border: colors.border, notification: colors.error } }), [colors, isDark]);
   const dispatch = useAppDispatch();
   const authenticated = useAppSelector(selectIsAuthenticated);
   const [restoring, setRestoring] = useState(true);

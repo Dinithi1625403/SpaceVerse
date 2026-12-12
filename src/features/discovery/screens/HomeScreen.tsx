@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlatList, Text, View } from 'react-native';
+import { FlatList, RefreshControl, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { HomeStackParamList } from '../../../navigation/types';
@@ -10,9 +10,10 @@ import FavouritesStatus from '../../favourites/components/FavouritesStatus';
 import AppButton from '../../../components/AppButton';
 import ArticleState from '../components/ArticleState';
 import { ARTICLE_PAGE_SIZE, useGetArticlesQuery } from '../services/spaceAPI';
-import { spacing, ui } from '../../../theme';
+import { spacing, useTheme } from '../../../theme';
 
 export default function HomeScreen({ navigation }: NativeStackScreenProps<HomeStackParamList, 'Home'>) {
+ const { colors, ui } = useTheme();
   const user = useAppSelector(selectAuthUser);
   const [offset, setOffset] = useState(0);
   const { currentData: data, isLoading, isFetching, isError, refetch } = useGetArticlesQuery(offset);
@@ -21,8 +22,7 @@ export default function HomeScreen({ navigation }: NativeStackScreenProps<HomeSt
       data={data?.results ?? []}
       contentContainerStyle={ui.content}
       keyExtractor={(item) => String(item.id)}
-      refreshing={isFetching && !!data}
-      onRefresh={() => { void refetch(); }}
+      refreshControl={<RefreshControl refreshing={isFetching && !!data} onRefresh={() => { void refetch(); }} tintColor={colors.secondary} colors={[colors.secondary]} progressBackgroundColor={colors.surface} />}
       ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
       ListHeaderComponent={<View style={{ gap: spacing.md, marginBottom: spacing.md }}>
         <Text style={ui.label}>YOUR DAILY PERSPECTIVE</Text>

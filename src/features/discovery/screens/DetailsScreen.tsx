@@ -10,13 +10,14 @@ import ArticleImage from '../components/ArticleImage';
 import ArticleState from '../components/ArticleState';
 import { useGetArticleByIdQuery } from '../services/spaceAPI';
 import { formatPublicationDate, safeArticleUrl } from '../utils/article';
-import { ui } from '../../../theme';
+import { useTheme } from '../../../theme';
 import { useAppSelector } from '../../../store/hooks';
 import { selectJournalEntry } from '../../journal/selectors';
 import JournalSection from '../../journal/components/JournalSection';
 
 type DetailsProps = NativeStackScreenProps<HomeStackParamList, 'Details'> | NativeStackScreenProps<FavouritesStackParamList, 'Details'>;
 export default function DetailsScreen({ route, navigation }: DetailsProps) {
+ const { ui } = useTheme();
   const id = route.params.id;
   const insets = useSafeAreaInsets();
   const validId = Number.isSafeInteger(id) && id > 0;

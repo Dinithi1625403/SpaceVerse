@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { colors, spacing, ui } from '../theme';
+import { spacing, useTheme } from '../theme';
 import type { SpaceArticle } from '../features/discovery/types/article';
 import ArticleImage from '../features/discovery/components/ArticleImage';
 import { formatPublicationDate } from '../features/discovery/utils/article';
@@ -8,6 +8,7 @@ import FavouriteButton from './FavouriteButton';
 
 type SpaceCardProps = { item: SpaceArticle; onPress: () => void };
 export default function SpaceCard({ item, onPress }: SpaceCardProps) {
+ const { colors, ui } = useTheme();
  return <View style={[ui.panel, { padding: 0, overflow: 'hidden' }]}>
   <Pressable accessibilityRole="button" accessibilityLabel={'Explore ' + (item.title || 'space article')} onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
    <ArticleImage uri={item.image_url} title={item.title || 'Space article'} style={{ width: '100%', height: 190 }} />

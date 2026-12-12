@@ -1,10 +1,11 @@
 import { ActivityIndicator, Text, View } from 'react-native';
 import AppButton from '../../../components/AppButton';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { colors, ui } from '../../../theme';
+import { useTheme } from '../../../theme';
 import { requestFavouritesHydration, retryFavouritesSave } from '../favouritesSlice';
 
 export default function FavouritesStatus() {
+ const { colors, ui } = useTheme();
   const dispatch = useAppDispatch();
   const hydration = useAppSelector((state) => state.favourites.hydration);
   const readError = useAppSelector((state) => state.favourites.readError);

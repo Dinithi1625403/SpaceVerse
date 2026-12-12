@@ -5,7 +5,7 @@ import type { AuthStackParamList } from '../../../navigation/types';
 import AuthLayout from '../../../components/AuthLayout';
 import AppInput from '../../../components/AppInput';
 import AppButton from '../../../components/AppButton';
-import { ui } from '../../../theme';
+import { useTheme } from '../../../theme';
 import { registerUser } from '../services/authApi';
 import { validateRegistration, type FieldErrors } from '../utils/validation';
 import type { RegistrationInput } from '../types';
@@ -18,6 +18,7 @@ const fields = [
  { key: 'confirmPassword', label: 'Confirm password', icon: 'lock' },
 ] as const;
 export default function RegisterScreen({ navigation }: NativeStackScreenProps<AuthStackParamList, 'Register'>) {
+ const { ui } = useTheme();
  const [form, setForm] = useState<RegistrationInput>({ firstName: '', lastName: '', username: '', email: '', password: '', confirmPassword: '' });
  const [errors, setErrors] = useState<FieldErrors<RegistrationInput>>({});
  const [error, setError] = useState('');

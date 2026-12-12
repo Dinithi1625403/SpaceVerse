@@ -8,7 +8,7 @@ import type { FavouritesStackParamList, MainTabParamList } from '../../../naviga
 import AppButton from '../../../components/AppButton';
 import SpaceCard from '../../../components/SpaceCard';
 import { useAppSelector } from '../../../store/hooks';
-import { colors, spacing, ui } from '../../../theme';
+import { spacing, useTheme } from '../../../theme';
 import { selectAllFavourites, selectFavouritesCount, selectFavouritesReady } from '../favouritesSlice';
 import JournalPreview from '../../journal/components/JournalPreview';
 import JournalStatus from '../../journal/components/JournalStatus';
@@ -17,6 +17,7 @@ import FavouritesStatus from '../components/FavouritesStatus';
 
 type Props = CompositeScreenProps<NativeStackScreenProps<FavouritesStackParamList, 'FavouritesList'>, BottomTabScreenProps<MainTabParamList, 'Favourites'>>;
 export default function FavouritesScreen({ navigation }: Props) {
+ const { colors, ui } = useTheme();
   const articles = useAppSelector(selectAllFavourites);
   const count = useAppSelector(selectFavouritesCount);
   const ready = useAppSelector(selectFavouritesReady);

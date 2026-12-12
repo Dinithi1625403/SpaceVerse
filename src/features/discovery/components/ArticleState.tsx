@@ -1,8 +1,9 @@
 import { ActivityIndicator, Text, View } from 'react-native';
 import AppButton from '../../../components/AppButton';
-import { colors, ui } from '../../../theme';
+import { useTheme } from '../../../theme';
 
 export default function ArticleState({ title, message, loading, onRetry }: { title: string; message?: string; loading?: boolean; onRetry?: () => void }) {
+ const { colors, ui } = useTheme();
   return <View style={ui.panel} accessibilityLiveRegion="polite">
     {loading && <ActivityIndicator color={colors.secondary} accessibilityLabel="Loading articles" />}
     <Text style={ui.heading}>{title}</Text>

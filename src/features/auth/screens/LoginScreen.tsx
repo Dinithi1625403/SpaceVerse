@@ -5,12 +5,13 @@ import type { AuthStackParamList } from '../../../navigation/types';
 import AuthLayout from '../../../components/AuthLayout';
 import AppInput from '../../../components/AppInput';
 import AppButton from '../../../components/AppButton';
-import { ui } from '../../../theme';
+import { useTheme } from '../../../theme';
 import { useAppDispatch } from '../../../store/hooks';
 import { setAuthenticatedUser } from '../authSlice';
 import { signInSession } from '../services/authSession';
 import { validateLogin, type FieldErrors, type LoginInput } from '../utils/validation';
 export default function LoginScreen({ navigation, route }: NativeStackScreenProps<AuthStackParamList, 'Login'>) {
+ const { ui } = useTheme();
  const [username, setUsername] = useState('');
  const [password, setPassword] = useState('');
  const [errors, setErrors] = useState<FieldErrors<LoginInput>>({});

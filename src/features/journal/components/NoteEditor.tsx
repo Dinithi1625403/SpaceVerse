@@ -3,12 +3,13 @@ import { Alert, Text, TextInput, View } from 'react-native';
 import { useNavigation, usePreventRemove } from '@react-navigation/native';
 import AppButton from '../../../components/AppButton';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { colors, radius, spacing, ui } from '../../../theme';
+import { radius, spacing, useTheme } from '../../../theme';
 import { selectPersonalNote } from '../selectors';
 import { changeJournal } from '../services/journalActions';
 import { matchesJournalSession, NOTE_LIMIT, type JournalTarget } from '../types';
 
 export default function NoteEditor({ target, editable }: { target: JournalTarget; editable: boolean }) {
+ const { colors, ui, isDark } = useTheme();
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
   const note = useAppSelector((state) => selectPersonalNote(state, target.articleId));
@@ -50,11 +51,12 @@ export default function NoteEditor({ target, editable }: { target: JournalTarget
         accessibilityLabel="Personal note"
         placeholder="What sparked your curiosity? Record a thought about this discovery."
         placeholderTextColor={colors.muted}
+        keyboardAppearance={isDark ? 'dark' : 'light'} selectionColor={colors.primary}
         value={draft}
         onChangeText={(text) => { setDraft(text); setFeedback(''); }}
         multiline maxLength={NOTE_LIMIT} editable={!busy}
         textAlignVertical="top"
-        style={{ minHeight: 150, color: colors.text, backgroundColor: colors.background, padding: spacing.md, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, fontSize: 16, lineHeight: 25 }}
+        style={{ minHeight: 150, color: colors.text, backgroundColor: colors.input, padding: spacing.md, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, fontSize: 16, lineHeight: 25 }}
       />
       <Text style={ui.body}>{draft.length}/{NOTE_LIMIT} characters{dirty ? ' - Unsaved draft' : ''}</Text>
       {!!draft.length && !draft.trim() && <Text style={ui.error}>A note needs more than spaces.</Text>}

@@ -4,8 +4,9 @@ import { Feather } from '@expo/vector-icons';
 import { useAppDispatch } from '../store/hooks';
 import { clearAuthenticatedUser } from '../features/auth/authSlice';
 import { signOutSession } from '../features/auth/services/authSession';
-import { colors } from '../theme';
+import { useTheme } from '../theme';
 export default function LogoutButton() {
+ const { colors } = useTheme();
  const dispatch = useAppDispatch();
  const [busy, setBusy] = useState(false);
  const pending = useRef(false);

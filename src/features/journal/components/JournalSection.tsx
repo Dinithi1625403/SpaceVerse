@@ -1,12 +1,13 @@
 import { Text, View } from 'react-native';
 import { useAppSelector } from '../../../store/hooks';
-import { spacing, ui } from '../../../theme';
+import { spacing, useTheme } from '../../../theme';
 import { selectIsFavourite } from '../../favourites/favouritesSlice';
 import NoteEditor from './NoteEditor';
 import PhotoAttachments from './PhotoAttachments';
 import JournalStatus from './JournalStatus';
 
 export default function JournalSection({ articleId }: { articleId: number }) {
+ const { ui } = useTheme();
   const userId = useAppSelector((state) => state.journal.userId);
   const version = useAppSelector((state) => state.journal.version);
   const ready = useAppSelector((state) => state.journal.hydration === 'ready' && state.favourites.hydration === 'ready');

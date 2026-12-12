@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { ActivityIndicator, Linking, Text, View } from 'react-native';
 import AppButton from '../../../components/AppButton';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { colors, ui } from '../../../theme';
+import { useTheme } from '../../../theme';
 import { requestJournalHydration } from '../journalSlice';
 import { changeJournal } from '../services/journalActions';
 
 export default function JournalStatus() {
+ const { colors, ui } = useTheme();
   const dispatch = useAppDispatch();
   const journal = useAppSelector((state) => state.journal);
   const userId = journal.userId;
