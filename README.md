@@ -2,7 +2,7 @@
 
 IN3210 Mobile Applications Development, Assignment 2. Assigned domain: **2 ? Space & Science**. Assigned twist: **4 ? Personal Notes & Photos** (pending).
 
-Orbit currently covers authentication and navigation for Lessons 01-07. Discovery content is explicitly local sample data, not a live news feed.
+Orbit now covers Lessons 01–08: Redux authentication and live Spaceflight News API discovery with RTK Query. See the Lesson 08 section for current architecture, verification and remaining work.
 
 ## Run
 
@@ -24,7 +24,7 @@ Registration calls DummyJSON's simulated `POST /users/add`, then replaces the re
 Expo 58, React Native 0.88, React 19, TypeScript, React Navigation 7 native stack and bottom tabs, Expo SecureStore, Feather via @expo/vector-icons, Redux Toolkit 2.16, React Redux 9.3, ESLint and Jest with jest-expo.
 
 - `src/features/auth`: screens, authSlice, session services, API, secure storage, types, pure validation and tests.
-- `src/features/discovery`: local sample data and Home/Details screens.
+- `src/features/discovery`: typed API services, article utilities/components/tests and Home/Details screens.
 - `src/features/favourites`: honest empty state; no persistence yet.
 - `src/store`: configureStore, inferred RootState/AppDispatch and typed Redux hooks.
 - `src/navigation`: typed route lists and navigators.
@@ -53,7 +53,7 @@ RootNavigator
 3. **Secure storage:** only the access token is stored with SecureStore, using a consistent key. Passwords and tokens are not logged. Native storage failures produce actionable messages; the app does not open the authenticated flow if saving fails. SecureStore uses native encrypted storage; see the [SDK 58 documentation](https://docs.expo.dev/versions/v58.0.0/sdk/securestore/).
 4. **Restoration:** startup shows LoadingScreen, retrieves the token and calls `GET /auth/me`. A verified user opens MainTabs. HTTP 401/403 removes the invalid session; connectivity, server and storage failures retain the token and show Retry.
 5. **Logout:** the Feather action asks for confirmation, deletes the saved token, then clears the user. Deletion failure leaves the current session visible and permits retry. Conditional navigator mounting removes the authenticated back stack after successful logout.
-6. **Navigation:** route types catch invalid names and parameters during typechecking. Details receives only an ID and looks up the local sample. Missing IDs show a fallback. Native headers provide back navigation.
+6. **Navigation:** route types catch invalid names and parameters during typechecking. Details receives only an ID and independently fetches that article. Invalid IDs and unavailable articles show a fallback. Native headers provide back navigation.
 7. **UI:** shared tokens and components provide a consistent dark palette, labelled inputs, visible errors, password toggles, minimum 48-point controls, safe areas and keyboard-aware scrolling. Content width is capped for tablets. Device accessibility and responsive behavior still need manual review.
 
 ## Key decisions ? drafts for student review
@@ -263,3 +263,107 @@ No new Redux libraries were installed: the existing @reduxjs/toolkit 2.16.0 and 
 Completed files: src/store/store.ts, src/store/hooks.ts, src/features/auth/authSlice.ts. Added authSlice.test.ts, services/authSession.ts and services/authSession.test.ts. Updated App.tsx, LoginScreen.tsx, LogoutButton.tsx, RootNavigator.tsx, HomeStack.tsx, HomeScreen.tsx, package.json, package-lock.json and documentation. Removed AuthContext.tsx. Existing API/storage helpers, registration, AuthStack, MainTabs, Details, Favourites and all visual styling were retained.
 
 Remaining: RTK Query with real Spaceflight News data, persistent favourites, notes, camera/gallery attachments and optional theme/bonus work. Async auth currently uses awaited session services followed by Redux actions; RTK Query endpoints and additional feature reducers are not implemented.
+
+## Lesson 08: live space news � 12 December 2026
+
+### Audit and completed scope
+
+Authentication was already correctly connected through Provider, configureStore, typed hooks, public-profile selectors and awaited SecureStore/session services. Home/Details still used sample discoveries. Existing numeric Details route types already matched the lesson. The student's untracked spaceAPI.ts and article.ts were empty; this lesson completes them. Unrelated tsconfig.json, .vscode, debug.log and empty favouritesSlice.ts changes are excluded from lesson commits. Existing React Navigation is retained to preserve the working authentication and tab flows requested for this phase.
+
+Home now renders real articles in FlatList with images, source, UTC publication date, summary and ID-only navigation. Details independently fetches the ID, displays the complete API summary and opens validated HTTP(S) links with a visible failure message. Existing navy theme, safe areas, width cap, touch controls, native back navigation and future notes placeholder are retained. Missing/broken images use the local Saturn NASA/JPL/Space Science Institute image (PIA11141). No favourite, note, photo or theme persistence was added.
+
+### API and data flow
+
+Base URL: https://api.spaceflightnewsapi.net/v4/
+
+- `GET articles/?limit=10&offset=0`: paginated `{ count, next, previous, results }`.
+- `GET articles/{id}/`: one article object.
+- Used fields: numeric `id`, `title`, `image_url`, `url`, `summary`, `news_site`, `published_at`. Display fields permit null/missing values with UI fallbacks. Extra API fields such as authors, featured, launches and events are intentionally unused.
+
+Opening Home subscribes through `useGetArticlesQuery(offset)` to the service in `src/features/discovery/services/spaceAPI.ts`. The generated action reaches middleware configured in `src/store/store.ts`, which performs fetchBaseQuery's HTTP request. The API reducer stores request status and cached data under `spaceApi`. The hook updates Home, and FlatList renders SpaceCard for each result. Pressing a card calls `navigate('Details', { id: item.id })`. The typed Details route supplies that numeric ID to `useGetArticleByIdQuery(id)`, which has its own cache and request; Details never requires the list's complete article object.
+
+List and detail caches are separate, keyed by endpoint and arguments. Identical subscriptions share cached results and active requests. Default RTK Query retention keeps unused cache entries for 60 seconds. Data is not copied to another slice or component array. Auth remains a separate reducer.
+
+Initial fetching shows the shared loading panel; an initial failure shows Retry; an empty successful response explains that no stories are available. Pull-to-refresh calls refetch and keeps cached stories visible. A failed background refresh shows a message alongside loaded stories. Invalid IDs and HTTP 404 show unavailable-article states. Details also supports independent loading, errors and Retry. Requests have a 15-second timeout.
+
+Pagination intentionally uses explicit Next/Previous controls, ten articles per page. `currentData` prevents the previous page being shown under a new page number. Only page offset is local state. Refresh updates the current page; no accumulating duplicate article array or infinite-scroll complexity is introduced. The API supplies summaries, not full article bodies. The original publisher holds the full article.
+
+### Concepts in this code
+
+| Concept | Actual use in Orbit |
+| --- | --- |
+| RTK Query | Toolkit's request/cache layer owns article server data and query status. |
+| createApi | spaceApi defines one service with list/detail endpoints and generates reducer, middleware and hooks. |
+| fetchBaseQuery | Configures the HTTPS base URL, request execution, JSON handling and timeout. |
+| Query endpoints | getArticles takes an optional numeric offset; getArticleById takes ArticleId. Their TypeScript generics describe results and arguments. |
+| Generated query hooks | useGetArticlesQuery and useGetArticleByIdQuery subscribe screens to cached requests. |
+| Redux middleware | spaceApi.middleware handles request and cache lifecycles; the API reducer stores their resulting state. |
+| API caching | Same endpoint/argument uses one cache entry; list offset 0 differs from offset 10 and from detail ID 42. |
+| FlatList | Home virtualizes the article list instead of rendering every card in a ScrollView. |
+| keyExtractor | String(item.id) supplies stable keys based on the article ID. |
+| renderItem | Builds SpaceCard and its ID-only navigation callback for an article. |
+| isLoading | Initial query loading before data exists; used for the first loading panel. |
+| isFetching | Any active request, including refresh and changed arguments; drives refresh/disabled page controls. |
+| isError | The latest request failed; cached data may still exist, so Home retains it. |
+| refetch | Explicitly requests the active endpoint/arguments again for Retry and pull-to-refresh. |
+| Dynamic route parameters | HomeStackParamList requires Details { id: number }; Details reads route.params.id and validates it before fetching. These are typed React Navigation params, not filesystem routes. |
+
+### Evaluation practice
+
+1. **Why RTK Query?** It manages requests, loading/error status and caching without a hand-written article slice.
+2. **Where is the base URL?** In fetchBaseQuery inside spaceAPI.ts.
+3. **Why add both reducer and middleware?** The reducer holds cache state; middleware executes requests and manages their lifecycle.
+4. **Why import from query/react?** That entry point generates React query hooks.
+5. **What is an endpoint?** A typed definition of a request, its argument and returned data.
+6. **What distinguishes isLoading from isFetching?** Initial loading has no result yet; fetching also includes background updates.
+7. **How does Retry work?** It calls the active hook's refetch method.
+8. **How does pull-to-refresh preserve stories?** RTK Query keeps the current cached data while the request runs.
+9. **Why pass only an ID?** Route state stays small and Details can fetch independently.
+10. **Does Details reuse the entire list object?** No; its endpoint/cache is independent of the list endpoint.
+11. **Why FlatList and stable keys?** Virtualization limits mounted rows; numeric IDs converted to strings identify articles consistently.
+12. **Where is pagination data stored?** Each offset has an RTK Query cache entry; only the selected offset is local UI state.
+13. **How are broken images handled?** ArticleImage records a failed remote URI and switches to a bundled Saturn image.
+14. **Why validate links?** The publisher action should only open HTTP(S) URLs; failures remain visible and retryable.
+15. **Where are favourites and notes?** Pending later lessons; the placeholder has no fake functionality.
+
+### Verification and limits
+
+Live API verification on 12 December 2026 returned HTTP 200 for the list (count 37,437 at verification) and detail ID 41418. It confirmed snake_case fields, numeric IDs, ISO publication timestamps and nullable pagination URLs. Article 41418 was an ESA Themis story from European Spaceflight. Counts/content will change. Network checks initially failed through PowerShell/curl TLS but succeeded through Node fetch. A successful API response does not establish publisher image decoding or device UI correctness.
+
+The existing Redux packages are reused. Added `expo-asset ~58.0.21` through `npx expo install expo-asset` because expo-font's asset import could not resolve from the original nested-only installation. The installer registered its config plugin. Jest maps react-redux to its published CommonJS entry, as it already did for Immer; app/Metro resolution is unchanged. npm still reports 22 moderate audit findings; no forced upgrades were applied.
+
+New tests cover UTC/invalid dates, link validation, list URL arguments, duplicate-query caching, forced refetch, detail ID requests, HTTP error/retry, empty results, static card content/fallback text, its navigation callback and state/retry controls. Component tests inspect returned React elements; they are not mounted navigation, gesture, native-image or end-to-end tests. All 34 prior authentication tests remain preserved.
+
+Final check results are recorded below after execution. No emulator or physical-device testing was performed.
+
+### Physical-device checklist for this lesson
+
+- [ ] Login, simulated registration, restart/session restoration and confirmed logout still work.
+- [ ] Home and Favourites tabs, native Back and Android hardware Back behave correctly.
+- [ ] Real news loads; long titles and summaries remain readable with large text and screen readers.
+- [ ] Publisher images decode; missing and deliberately broken image URLs show the local Saturn image.
+- [ ] Press several stories and confirm Details matches each selected numeric ID.
+- [ ] Open the publisher link; simulate a browser-opening failure and retry.
+- [ ] Offline initial loading shows Retry; reconnect and retry successfully.
+- [ ] Pull-to-refresh retains stories, shows an indicator and handles offline failure.
+- [ ] Exercise Next/Previous, an empty API result and a removed/404 article.
+- [ ] Review Android/iOS safe areas, tablet width, contrast and touch targets.
+
+Remaining assignment work: persistent favourites, personal notes, camera/gallery photos, persistent theme choice and any other rubric requirements. Registration remains DummyJSON simulation; this lesson does not change that limitation.
+
+Final Lesson 08 checks executed successfully:
+
+| Check | Actual result |
+| --- | --- |
+| npm run typecheck | Passed |
+| npm run lint | Passed, no errors or warnings |
+| npm test -- --watch=false --runInBand | 8 suites, 47 tests passed (34 existing auth tests preserved) |
+| npx expo-doctor | 20/20 checks passed after dependency installation |
+
+Files completed/created: discovery/services/spaceAPI.ts, discovery/types/article.ts, discovery/utils/article.ts and article.test.ts, discovery/components/ArticleImage.tsx, ArticleState.tsx and discovery.test.ts, discovery/services/spaceAPI.test.ts.
+
+Existing files modified: src/store/store.ts, src/features/auth/authSlice.ts (selector input typing only), src/components/SpaceCard.tsx, both discovery screens, package.json, package-lock.json, app.json, README.md and AI_USAGE.md. The unused sample data file remains historical and is no longer imported by either screen.
+
+Requested lesson commits group API/store/dependency setup, live discovery UI, focused tests, and documentation. No push or history rewrite is performed; use `git log --oneline` for their generated hashes.
+
+References reviewed: [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/), [Expo Asset](https://docs.expo.dev/versions/v58.0.0/sdk/asset/), [RTK Query createApi](https://redux-toolkit.js.org/rtk-query/api/createApi), [FlatList](https://reactnative.dev/docs/flatlist) and [Linking](https://reactnative.dev/docs/linking).

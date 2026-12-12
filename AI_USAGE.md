@@ -61,3 +61,15 @@ The existing empty favouritesSlice.ts was left untouched and uncommitted. RTK Qu
 No physical-device/emulator interaction was performed. Native storage, rendered navigation, keyboard/layout and hardware Back behavior still require the README checklist. The 11 December live HTTP checks are historical and were not repeated for Lesson 07.
 
 Lesson 07 Android production export also passed: 963 modules bundled and Hermes bytecode generated. This verifies packaging, not device UI behavior.
+
+## Lesson 08 RTK Query — 12 December 2026
+
+AI audited the existing Redux/auth/navigation/theme/card/screens and recent Git history, then completed the student's empty spaceAPI.ts and article.ts files. AI added typed paginated/detail requests and generated hooks, registered the API reducer/middleware beside auth, changed Home to a real API FlatList with page controls and refresh, and changed Details to independent ID fetching and safe original-article links. AI added local NASA image fallback, shared loading/error/empty panels, date/link utilities and focused API/component/utility tests. Existing auth tests were preserved. The auth selectors now require only the auth part of RootState so isolated auth stores remain valid after the new reducer is registered.
+
+AI added a Jest-only react-redux CommonJS mapping after the test runtime rejected its ESM entry. Tests also exposed expo-font's unresolved expo-asset import; AI used Expo's SDK-compatible installer to add expo-asset at project root and its generated config plugin. No new Redux library or test-rendering dependency was installed.
+
+Live list and detail ID 41418 returned HTTP 200, confirming the actual v4 response fields. Tests inspect static component element content/callbacks and mocked RTK Query network/cache behavior, not mounted/device navigation or image decoding. AI updated README with the data flow, concepts, evaluation questions, limitations and device checklist. Physical-device testing remains the student's task; no personal student corrections or manual tests are invented.
+
+Unrelated pre-existing tsconfig.json, .vscode, debug.log and favouritesSlice.ts work remains outside lesson commits. No favourites, notes/photos or persistent theme feature was implemented. Final executed verification results are appended below.
+
+Final executed results: TypeScript passed; ESLint passed without warnings/errors; Jest passed 8 suites / 47 tests, including all 34 existing auth tests; Expo Doctor passed 20/20 after asset installation. No device/emulator, mounted component renderer, image-decoding or browser-opening test was performed. Selective feature commits exclude the student's unrelated work; nothing is pushed.
