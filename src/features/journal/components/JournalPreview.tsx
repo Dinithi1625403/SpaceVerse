@@ -9,9 +9,10 @@ export default function JournalPreview({ articleId, onPress }: { articleId: numb
  const { colors, ui } = useTheme();
   const entry = useAppSelector((state) => selectJournalEntry(state, articleId));
   return <View style={{ gap: spacing.sm }}>
-    <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}><Feather name="edit-3" size={20} color={colors.secondary} /><Text style={ui.label}>{entry ? 'YOUR PERSONAL JOURNAL' : 'PERSONAL NOTES & PHOTOS'}</Text></View>
+    <View style={ui.row}><Feather name="edit-3" size={20} color={colors.secondary} accessible={false} /><Text style={[ui.label, { flexShrink: 1 }]}>{entry ? 'YOUR PERSONAL JOURNAL' : 'PERSONAL NOTES & PHOTOS'}</Text></View>
     {!!entry?.note && <Text numberOfLines={2} style={ui.body}>{entry.note}</Text>}
     {!!entry?.photos.length && <Text style={ui.body}>{entry.photos.length} attached {entry.photos.length === 1 ? 'photograph' : 'photographs'}</Text>}
-    <AppButton title={entry ? 'Edit Note & Photos' : 'Add Note & Photos'} onPress={onPress} />
+    {!entry && <Text style={ui.caption}>Keep a thought. Capture a connection.</Text>}
+    <AppButton title={entry ? 'Edit Note & Photos' : 'Add Note & Photos'} icon={entry ? 'edit-3' : 'plus'} onPress={onPress} />
   </View>;
 }
