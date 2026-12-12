@@ -42,3 +42,8 @@ yarn-error.*
 
 # Local tooling cache
 .cache/
+coverage/
+debug.log
+.env
+.env.*
+!.env.example
