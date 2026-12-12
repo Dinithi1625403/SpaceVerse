@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, ScrollView, Text } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Linking, Platform, ScrollView, Text, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { FavouritesStackParamList, HomeStackParamList } from '../../../navigation/types';
@@ -19,6 +19,9 @@ type DetailsProps = NativeStackScreenProps<HomeStackParamList, 'Details'> | Nati
 export default function DetailsScreen({ route, navigation }: DetailsProps) {
  const { ui } = useTheme();
   const id = route.params.id;
+  const journalFirst = route.params.section === 'journal';
+  const scroll = useRef<ScrollViewInstance>(null);
+  useEffect(() => { scroll.current?.scrollTo({ y: 0, animated: false }); }, [id, journalFirst]);
   const insets = useSafeAreaInsets();
   const validId = Number.isSafeInteger(id) && id > 0;
   const { currentData, isLoading, isFetching, isError, error, refetch } = useGetArticleByIdQuery(id, { skip: !validId });
@@ -39,7 +42,11 @@ export default function DetailsScreen({ route, navigation }: DetailsProps) {
   }
   return <SafeAreaView style={ui.screen} edges={['left', 'right']}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={insets.top + 56}>
-      <ScrollView contentContainerStyle={ui.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+      <ScrollView ref={scroll} contentContainerStyle={ui.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        {validId && journalFirst && <>
+          <Text style={ui.label}>{item?.title || 'Your saved article'}</Text>
+          <JournalSection articleId={id} article={item} />
+        </>}
         {!item ? unavailable ? <ArticleState title="Article unavailable" message="This story may have been removed." /> : isLoading || isFetching ?
           <ArticleState title="Opening your discovery" loading /> : isError ?
           <ArticleState title="Unable to load this story" message="Check your connection and try again." onRetry={() => { void refetch(); }} /> :
@@ -50,13 +57,14 @@ export default function DetailsScreen({ route, navigation }: DetailsProps) {
             <Text style={ui.body}>{formatPublicationDate(item.published_at)}</Text>
             <FavouritesStatus />
             <FavouriteButton article={item} />
+            {validId && !journalFirst && <JournalSection articleId={id} article={item} />}
             <Text style={ui.body}>{item.summary || 'No summary is available. Read the original article for more information.'}</Text>
             {!currentData && isFetching && <Text style={ui.body}>Showing saved information while checking the latest article.</Text>}
             {isError && <ArticleState title="Live article could not be loaded" message="Your saved information and personal journal are still available." onRetry={() => { void refetch(); }} />}
             {url ? <AppButton title="Read original article" loading={opening} onPress={() => { void openOriginal(); }} /> : <Text style={ui.body}>Original article link unavailable.</Text>}
             {linkError && <Text accessibilityRole="alert" style={ui.error}>{linkError}</Text>}
           </>}
-        {validId && <JournalSection articleId={id} />}
+        {validId && !journalFirst && !item && <JournalSection articleId={id} article={item} />}
         <AppButton title="Back to discoveries" secondary onPress={() => navigation.goBack()} />
       </ScrollView>
     </KeyboardAvoidingView>

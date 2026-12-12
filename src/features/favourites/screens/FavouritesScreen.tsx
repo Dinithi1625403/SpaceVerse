@@ -34,7 +34,7 @@ export default function FavouritesScreen({ navigation }: Props) {
         <FavouritesStatus />
         <JournalStatus />
       </View>}
-      renderItem={({ item }) => <View style={{ gap: spacing.sm }}><SpaceCard item={item} onPress={() => navigation.navigate('Details', { id: item.id })} /><JournalPreview articleId={item.id} onPress={() => navigation.navigate('Details', { id: item.id })} /></View>}
+      renderItem={({ item }) => <SpaceCard item={item} onPress={() => navigation.navigate('Details', { id: item.id })}><JournalPreview articleId={item.id} onPress={() => navigation.navigate('Details', { id: item.id, section: 'journal' })} /></SpaceCard>}
       ListFooterComponent={<RetainedJournal onOpen={(id) => navigation.navigate('Details', { id })} />}
       ListEmptyComponent={ready ? <View style={[ui.panel, { alignItems: 'center' }]}>
         <Feather name="heart" size={48} color={colors.secondary} />
