@@ -10,15 +10,19 @@ flowchart TD
   Root --> Tabs[MainTabs]
   Tabs --> Home[HomeStack: Home / Details]
   Tabs --> Fav[FavouritesStack: FavouritesList / Details]
+  Tabs --> List[NotesStack: NotesList / AddNote / NoteEditor / Details]
+  Tabs --> Profile[Profile: real profile / statistics / appearance / logout]
   Home --> API[RTK Query: Spaceflight News]
-  Fav --> Journal[JournalSection: NoteEditor / PhotoAttachments]
-  Journal --> Commands[changeJournal serialized transaction]
+  Fav --> Notes[NotesSection: NoteEditor / PhotoAttachments]
+  Notes --> Commands[changeNotes serialized transaction]
+  List --> Notes
+  Profile --> Stats[selectNotesStats: derived counts]
   Commands --> Meta[Account-specific AsyncStorage metadata]
   Commands --> Files[FileSystem document directory]
   Commands --> Picker[ImagePicker camera / gallery]
 ```
 
-`index.ts` registers `App`; `App.tsx` supplies Redux and safe area context. `src/navigation` contains typed stack/tab navigators. `src/components` contains reusable controls. `src/features/auth`, `discovery`, `favourites`, and `journal` separate domain UI/state/services. `src/store` configures middleware and typed hooks. `src/theme` contains palettes, shared styles and preference persistence. Tests are colocated beside implementation. `assets` holds bundled artwork/icons; generated exports and coverage are ignored.
+`index.ts` registers `App`; `App.tsx` supplies Redux and safe area context. `src/navigation` contains typed stack/tab navigators. `src/components` contains reusable controls. `src/features/auth`, `discovery`, `favourites`, and `notes` separate domain UI/state/services. `src/store` configures middleware and typed hooks. `src/theme` contains palettes, shared styles and preference persistence. Tests are colocated beside implementation. `assets` holds bundled artwork/icons; generated exports and coverage are ignored.
 
 | Feature | Exact file and functions to understand | Data flow / error handling |
 | --- | --- | --- |
@@ -27,19 +31,19 @@ flowchart TD
 | Session | src/features/auth/services/authSession.ts: signInSession, restoreSession, signOutSession | Token saved before profile is returned; 401/403 removes token; network failure preserves it |
 | Secure token | src/features/auth/services/tokenStorage.ts: saveToken/getToken/removeToken | SecureStore only; storage failures become actionable errors |
 | Navigation | src/navigation/RootNavigator.tsx: restore/retry; types.ts: route lists | Startup gate → guest or authenticated tree; Details receives id and optional section |
-| Shared state | src/store/store.ts: configureStore; hooks.ts: useAppDispatch/useAppSelector | auth profile, favourites, journal, theme and spaceApi reducer; listeners plus API middleware |
+| Shared state | src/store/store.ts: configureStore; hooks.ts: useAppDispatch/useAppSelector | auth profile, favourites, notes, theme and spaceApi reducer; listeners plus API middleware |
 | News | src/features/discovery/services/spaceAPI.ts: spaceApi, parseArticle, parseArticles | Home query by offset; Details query by ID; cache/request states belong to RTK Query |
 | Discovery UI | src/features/discovery/screens/HomeScreen.tsx; DetailsScreen.tsx: openOriginal | Refresh/refetch, pagination; Details uses saved metadata if remote service fails |
 | Favourites | src/features/favourites/favouritesSlice.ts: toggleFavourite/restoreFavourites; services/favouritesPersistence.ts: createFavouritesPersistence | Edit after hydration → immutable snapshot → queued account-keyed write → revision acknowledgement |
-| Journal access | src/features/favourites/screens/FavouritesScreen.tsx; journal/components/JournalPreview.tsx and JournalSection.tsx | Card action navigates with section:'journal'; Details puts editor before long article content |
-| Notes | src/features/journal/components/NoteEditor.tsx: save/discardDraft; services/journalActions.ts: changeJournal | Local draft → validated thunk → durable metadata → fulfilled reducer; usePreventRemove protects unsaved edits |
-| Photos | src/features/journal/services/photoPicker.ts: photoPicker.pick/selectedPhoto | Permission for camera; system gallery selection; cancel returns null; format and size validation |
-| Owned files | src/features/journal/services/photoStorage.ts: copy/remove/cleanup/resolvePhotoUri; photoPaths.ts: validPhotoPath | Selected cache file → document directory copy; store relative reference; commit metadata before deleting unreferenced copies |
-| Journal persistence | src/features/journal/services/journalServices.ts: createJournalServices; journalPersistence.ts: createJournalPersistence; journalStorage.ts: validateJournal | Serialized queue, account/version checks, metadata hydration before cleanup; bad stored data preserved |
+| Notes access | src/features/favourites/screens/FavouritesScreen.tsx; notes/components/NotesPreview.tsx and NotesSection.tsx | Card action navigates with section:'notes'; Details puts editor before long article content |
+| Notes | src/features/notes/components/NoteEditor.tsx: save/discardDraft; services/notesActions.ts: changeNotes | Local draft → validated thunk → durable metadata → fulfilled reducer; usePreventRemove protects unsaved edits |
+| Photos | src/features/notes/services/photoPicker.ts: photoPicker.pick/selectedPhoto | Permission for camera; system gallery selection; cancel returns null; format and size validation |
+| Owned files | src/features/notes/services/photoStorage.ts: copy/remove/cleanup/resolvePhotoUri; photoPaths.ts: validPhotoPath | Selected cache file → document directory copy; store relative reference; commit metadata before deleting unreferenced copies |
+| Notes persistence | src/features/notes/services/notesServices.ts: createNotesServices; notesPersistence.ts: createNotesPersistence; notesStorage.ts: validateNotes | Serialized queue, account/version checks, metadata hydration before cleanup; bad stored data preserved |
 | Theme | src/theme/themeSlice.ts; themePersistence.ts: createThemePersistence; themeStorage.ts: loadTheme/saveTheme; useTheme.ts | Device-wide dark/light preference; failures permit app use with retry; queued revisions avoid out-of-order saves |
-| Testing | src/features/journal/journalNavigation.test.tsx: openFavourites/makeStore; service *.test.ts | Render real navigators/screens with mocked native services; service tests use injected storage/picker/files and deferred promises |
+| Testing | src/features/notes/notesNavigation.test.tsx: openFavourites/makeStore; service *.test.ts | Render real navigators/screens with mocked native services; service tests use injected storage/picker/files and deferred promises |
 
-Important hooks: `useState` keeps forms/drafts/loading local; `useRef` blocks immediate duplicate submission and holds ScrollView/mounted refs; `useEffect` starts restoration and synchronizes appearance; `useCallback` stabilizes restore; `useMemo` builds the navigation theme; typed selectors subscribe to shared state. RTK Query hooks expose currentData/loading/fetching/error/refetch. Route types and `SpaceArticle`, `AuthUser`, `JournalEntry`, `PhotoAttachment`, `JournalTarget`, and discriminated `JournalChange` document allowed values. Runtime parsing remains necessary because TypeScript cannot validate network JSON.
+Important hooks: `useState` keeps forms/drafts/loading local; `useRef` blocks immediate duplicate submission and holds ScrollView/mounted refs; `useEffect` starts restoration and synchronizes appearance; `useCallback` stabilizes restore; `useMemo` builds the navigation theme; typed selectors subscribe to shared state. RTK Query hooks expose currentData/loading/fetching/error/refetch. Route types and `SpaceArticle`, `AuthUser`, `NoteEntry`, `PhotoAttachment`, `NoteTarget`, and discriminated `NotesChange` document allowed values. Runtime parsing remains necessary because TypeScript cannot validate network JSON.
 
 ## Likely questions and short answers
 
@@ -51,7 +55,7 @@ Important hooks: `useState` keeps forms/drafts/loading local; `useRef` blocks im
 6. **What does TypeScript provide?** Compile-time checks for component props, route params and application state.
 7. **Does TypeScript validate API JSON?** No; parseArticle and parseArticles check runtime data.
 8. **Why Redux Toolkit?** It provides shared state, reducers, middleware and async action tooling.
-9. **What belongs in Redux?** Shared profile, favourites, journal metadata, theme and API cache.
+9. **What belongs in Redux?** Shared profile, favourites, notes metadata, theme and API cache.
 10. **What stays local?** Password inputs, draft text, visibility and temporary screen feedback.
 11. **Are tokens in Redux?** No; authSlice whitelists only id, username and firstName.
 12. **Where is the access token persisted?** Expo SecureStore via tokenStorage.ts.
@@ -75,8 +79,8 @@ Important hooks: `useState` keeps forms/drafts/loading local; `useRef` blocks im
 30. **Why queue storage writes?** An older slow write must not overwrite a newer choice.
 31. **How are accounts separated?** Storage keys and photo directories include user IDs; session versions reject stale results.
 32. **What is a session version?** A counter identifying an account/hydration generation, including A→B→A transitions.
-33. **What happens when a favourite is removed?** Notes/photos remain accessible through retained journals.
-34. **Where do I add a note?** Favourites → Add Note & Photos → Details journal editor.
+33. **What happens when a favourite is removed?** Notes/photos remain accessible through retained notes.
+34. **Where do I add a note?** Notes → Add Note → select a favourite → NoteEditor; Favourites/Details also access the same saved data.
 35. **How long may notes be?** Up to 1000 characters; whitespace-only saves are rejected.
 36. **Where are photos stored?** Application document storage under orbit-photos/user-ID/article-ID/.
 37. **Why copy picker images?** Picker URIs can point to temporary cache files.
@@ -98,17 +102,53 @@ Important hooks: `useState` keeps forms/drafts/loading local; `useRef` blocks im
 
 Run typecheck/lint and the relevant test after each exercise. These are practice instructions, not changes already made.
 
-1. **Change the note limit.** Update NOTE_LIMIT in journal/types.ts; NoteEditor and storage validation use it. Adjust limit assertions in journalStorage.test.ts and check persisted-data compatibility before lowering it.
+1. **Change the note limit.** Update NOTE_LIMIT in notes/notesTypes.ts; NoteEditor and storage validation use it. Adjust limit assertions in notesStorage.test.ts and check persisted-data compatibility before lowering it.
 2. **Add a reset-to-dark action.** Dispatch existing setTheme('dark') from a labelled AppButton. Test persistence with themePersistence.test.ts; do not write AsyncStorage directly in a reducer.
 3. **Change the news page size.** Edit ARTICLE_PAGE_SIZE in spaceAPI.ts; update the URL assertion in spaceAPI.test.ts. Home pagination uses the same constant.
 4. **Add a clear validation hint.** Update validateRegistration in auth/utils/validation.ts and add a valid/invalid test case. RegisterScreen already renders field errors.
 5. **Add a safe article metadata field.** Extend SpaceArticle, parseArticle's whitelist and favouritesStorage's whitelist; add roundtrip tests. Never copy arbitrary server fields into persisted metadata.
-6. **Show a note count.** Select the number of journal entries with nonempty note text in FavouritesScreen and render Text in its header; ensure no mutation in the selector.
+6. **Show a note count.** Select the number of notes entries with nonempty note text in FavouritesScreen and render Text in its header; ensure no mutation in the selector.
 7. **Improve an error message.** Edit an ArticleState message in DetailsScreen, retain its retry callback and verify the rendered error test.
 8. **Add an API malformed-list case.** In spaceAPI.test.ts call parseArticles with a non-array results value; assert rejection and retain existing success tests.
 9. **Change a theme colour.** Modify the semantic palette in theme/colors.ts; run ThemeToggle contrast tests and check both themes on-device.
-10. **Add a photo-limit regression.** Extend journalIntegration.test.ts with an account at ACCOUNT_PHOTO_LIMIT; assert picker/copy are not called and metadata remains unchanged.
+10. **Add a photo-limit regression.** Extend notesIntegration.test.ts with an account at ACCOUNT_PHOTO_LIMIT; assert picker/copy are not called and metadata remains unchanged.
 11. **Add a favourites count assertion.** Use selectFavouritesCount in favouritesSlice.test.ts before/after add/remove actions; hydrate first, reflecting real edit gating.
 12. **Verify URL safety.** Add javascript:, file: and malformed URL cases in discovery/utils/article.test.ts; safeArticleUrl must continue returning undefined.
 
 Before evaluation, demonstrate the full physical-device checklist in TEST_REPORT.md, review the exact source functions above, obtain the assignment PDF, and write required reflections in your own words.
+
+## Four-tab product update: exact code to study
+
+- `src/navigation/MainTabs.tsx` registers HomeTab, FavouritesTab, NotesTab and ProfileTab. `types.ts` defines typed nested params; NotesStack registers NotesList, AddNote, NoteEditor and Details. Profile remains inside the authenticated tree.
+- `src/features/notes/screens/NotesScreen.tsx` uses useState for temporary query/sort/filter, useMemo for the visible list and FlatList for saved entries. Conditional rendering distinguishes restoring/error/empty/no-results states. Add Note opens `SelectArticleScreen`, then `NoteEditorScreen` reuses NoteEditor/PhotoAttachments through NotesSection.
+- `notesSlice.ts` contains pure saved-content state changes. `changeNotes` in `services/notesActions.ts` coordinates I/O; dispatch triggers pending/fulfilled/rejected actions. Reducers do not access storage. Local editor draft text becomes saved Redux state only after persistence succeeds.
+- `notesSelectors.ts`: selectNoteByArticleId reads one article, selectNoteEntries excludes empty records, selectNotesStats counts text notes/photos/articles, queryNotes returns a filtered/sorted copy. Derived statistics are not a second stored counter; they recompute when saved entries change.
+- `services/notesMigration.ts`: migrateNotesStorage validates old/new account keys, merges disjoint records, writes/reads back the new copy then removes old metadata. Differing records for the same article stop with an explicit conflict and preserve both originals for recovery. File paths remain unchanged. `notesStorage.ts` validates metadata, including account-owned photo paths.
+- `src/features/discovery/utils/search.ts`: filterArticles matches title/summary/source and documented keyword patterns. Home debounces search by 250 ms in useEffect and cancels the timer on change/unmount. Categories/search apply only to the loaded page. Favourites reuses the helper without categories.
+- `src/features/profile/screens/ProfileScreen.tsx` reads the real minimal auth profile and Redux-derived counts after hydration; app.json supplies version. Appearance dispatches setTheme, and the shared LogoutButton performs confirmed secure deletion before clearing auth state.
+
+Important terminology: an **action** describes a change; **dispatch** sends it to the store; a **reducer** calculates state; a **slice** groups related reducers/actions; a **selector** reads/derives data. useState holds temporary UI choices, useEffect synchronizes timers/side effects, FlatList virtualizes list items, and conditional rendering chooses appropriate UI from state. One note/photo entry is keyed by article ID within the active account.
+
+51. **Why a dedicated Notes tab?** It makes personal content directly discoverable and editable without going through the news feed.
+52. **How is duplicate content prevented?** There is one saved entry per article ID; selecting an existing favourite opens its existing entry.
+53. **What counts as a personal note?** An entry with nonempty text; a photo-only entry counts toward content articles/photos but not text-note count.
+54. **How does search scope differ?** Home searches the loaded news page; Favourites searches its saved collection; Notes searches saved text and article titles.
+55. **Are categories supplied by the API?** No; local keyword patterns infer them and the UI explicitly says so.
+56. **Why debounce Home search?** Wait 250 ms for typing to settle; it does not send extra API requests.
+57. **Does sorting mutate Redux?** No; queryNotes filters to a new array and sorts that copy.
+58. **What happens if an old note has no update date?** It uses an unknown-date sentinel, displays date unavailable and sorts safely.
+59. **When is old metadata deleted?** Only after the new account-scoped copy is validated and read back exactly.
+60. **What if storage contains conflicting versions?** Both are preserved and editing is blocked with a recovery error; there is no automatic winner or in-app conflict-merging UI.
+61. **Are photo files moved by this rename?** No; existing orbit-photos paths are neutral and remain valid.
+62. **Does Delete Note erase photos?** No; deleteNote clears text. removePhoto removes one attachment; deleteEntry is a separate confirmed full-content deletion.
+63. **How are Notes, Details and Favourites synchronized?** They select the same state.notes records and dispatch the same changeNotes transaction.
+64. **Can retained notes be edited after unfavouriting?** Yes, existing content remains editable in Notes; creating new content still requires a favourite.
+65. **Where is an email/avatar in Profile?** The current saved auth profile contains only ID, username and first name, so Profile uses real initials and does not invent missing fields.
+
+Additional practical exercises:
+
+13. **Add a Notes filter.** Extend NotesFilter/queryNotes in notesSelectors.ts, add a chip in NotesScreen and a fixture/assertion in notesSelectors.test.ts.
+14. **Change a category pattern.** Edit the specific regex in discovery/utils/search.ts and add a positive/negative search.test.ts case. Keep the inferred/local-scope disclosure.
+15. **Add a derived statistic.** Extend selectNotesStats and render a StatCard in ProfileScreen; test account reset and avoid a new mutable counter.
+16. **Simulate migration failure.** In notesMigration.test.ts make setItem reject once; assert the old key remains and a retry succeeds. Never test by deleting real phone content.
+17. **Exercise synchronization.** Extend notesNavigation.test.ts to edit in Details then inspect the Notes card/Profile statistic with the same Redux store, preserving its native mocks.

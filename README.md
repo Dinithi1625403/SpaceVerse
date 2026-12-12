@@ -2,6 +2,10 @@
 
 IN3210 Mobile Applications Development Assignment 2. Orbit uses live space news, DummyJSON authentication, account-specific favourites, Personal Notes & Photos and persistent dark/light mode.
 
+**Discover the universe. Capture your thoughts.**
+
+Four authenticated tabs: **Home | Favourites | Notes | Profile**.
+
 ## Install and run
 
 Prerequisites: Node.js 22 (verified with 22.17.1), npm, Git, an Android phone with an Expo Go release compatible with SDK 58, and internet access for authentication/news. Connect the phone and computer to the same Wi-Fi network. The repository uses package-lock.json; no API key or .env file is required for the current public APIs.
@@ -22,11 +26,13 @@ Demo credentials: **emilys / emilyspass**. These are public DummyJSON demo crede
 ## Features and use
 
 - Log in, restore a verified session after launch and log out. Invalid sessions return to Login; temporary network errors retain the token and offer Retry.
-- Browse real Spaceflight News API articles, refresh/paginate, open Details and the original HTTP(S) article. Missing images use bundled NASA artwork; saved metadata remains useful offline.
+- Browse real Spaceflight News API articles, refresh/paginate, open Details and the original HTTP(S) article. Home highlights a real article, provides a profile-initials shortcut, a 250 ms debounced search and functional keyword category chips. Search matches title, summary and source on the current loaded page; categories are locally inferred, not official API classifications. Missing images use bundled NASA artwork; saved metadata remains useful offline.
 - Save/remove favourites; account-specific metadata persists locally. Hydration gates edits and failed writes expose retry.
-- **Favourites → Add Note & Photos / Edit Note & Photos** opens the journal at the top of Details. Normal Details also renders the journal. Save an article before editing.
+- **Notes → Add Note → choose a favourite** opens the dedicated NoteEditor. An existing article entry opens for editing without duplication. Favourites also provides Add/Edit Note & Photos, and Details uses the same saved content.
+- Notes searches article title/text, sorts Recently updated/Oldest updated/Article title and filters All/With Photos/Text Only/Photos Only. Photo-only entries remain visible. Deleting note text preserves photos; deleting the entire Notes & Photos entry has a separate confirmation.
 - Create/edit/delete a note up to 1000 characters. Attach up to four JPG/PNG/WebP photographs per article, 40 per account, 8 MB each; add individually from camera/gallery, preview and remove.
-- Photos are copied into app-owned document storage; AsyncStorage stores metadata and relative file references. Removing a favourite retains personal content in Retained personal journals; deleting an Orbit attachment preserves the gallery original.
+- Photos are copied into app-owned document storage; AsyncStorage stores metadata and relative file references. Removing a favourite retains personal content, which remains editable from Notes. Favourites supports search and shows note/photo previews; deleting an Orbit attachment preserves the gallery original.
+- Profile shows the actual saved public profile with initials fallback, live Redux-derived saved-article/note/photo counts, appearance settings, actual app version and confirmed logout. Email/avatar are not displayed because the current minimal auth profile does not retain them; no fake values are substituted.
 - Toggle dark/light mode on authentication screens or headers. The device-wide preference survives logout; preference failures allow app access with retry.
 
 ## Architecture and dependencies
@@ -40,13 +46,14 @@ flowchart TD
   App[App: Redux Provider and SafeAreaProvider] --> Theme[ThemePersistence]
   Theme --> Root[RootNavigator: verify session]
   Root --> Auth[AuthStack: Login and Register]
-  Root --> Tabs[MainTabs: Home and Favourites]
+  Root --> Tabs[MainTabs: Home / Favourites / Notes / Profile]
   Auth --> Session[authSession services]
   Session --> Dummy[DummyJSON HTTPS API]
   Session --> Secure[SecureStore: access token]
-  Tabs --> Screens[Home / FavouritesList / Details]
+  Tabs --> Screens[Home / FavouritesList / NotesList / Profile]
+  Screens --> Editor[Choose favourite / NoteEditor / Details]
   Screens --> Query[RTK Query: Spaceflight News API]
-  Screens --> Local[Redux favourites and journal]
+  Screens --> Local[Redux favourites and notes]
   Local --> Storage[Queued AsyncStorage metadata]
   Screens --> Picker[ImagePicker: camera or gallery]
   Picker --> Files[FileSystem: owned persistent photo copies]
@@ -60,6 +67,8 @@ index.ts → App.tsx → Redux Provider / SafeAreaProvider / ThemePersistence
     → MainTabs
       → HomeStack: Home, Details { id, section? }
       → FavouritesStack: FavouritesList, Details { id, section? }
+      → NotesStack: NotesList, AddNote, NoteEditor { id }, Details { id, section? }
+      → Profile: public account / statistics / theme / logout
 ```
 
 ```text
@@ -74,7 +83,8 @@ Orbit/
       auth/                Login/register, validation and secure sessions
       discovery/           API service, article UI and screens
       favourites/          Collection state, storage and screen
-      journal/             Note/photo UI, transactions and file services
+      notes/               List/editor screens, shared note/photo state and services
+      profile/             Public profile, derived statistics and settings
   assets/                  Bundled artwork and app icons
   docs/screenshots/        Real device captures to be supplied
 ```
@@ -82,36 +92,42 @@ Orbit/
 - `src/features/auth`: validation, HTTP/session services, public-profile slice and authentication screens.
 - `src/features/discovery`: real RTK Query service, runtime response validation, Home/Details and article components.
 - `src/features/favourites`: account-scoped slice, ordered persistence listener and saved collection.
-- `src/features/journal`: notes/photos UI, transactional thunk, metadata validation, persistent file copies and permission handling.
+- `src/features/notes`: notes/photos UI, transactional thunk, metadata validation, persistent file copies and permission handling.
 - `src/store`: reducers, typed hooks, listeners and API middleware.
 - `src/navigation`: typed native stacks and bottom tabs; one NavigationContainer.
 - `src/theme`: semantic palettes, cached styles, Redux preference and storage listener.
 - `src/components`: reusable form controls, cards, theme/logout controls and loading UI.
 - Tests are colocated with features; `assets` contains bundled artwork and icons.
 
-RTK Query owns server request/cache state. Redux owns shared profile, favourites, journal metadata and theme. Forms/drafts stay local. Access tokens persist **only in SecureStore**, never Redux or AsyncStorage. Journal and favourites queues capture account IDs and immutable snapshots; session versions reject stale completions. Journal metadata is saved before removed photo files are cleaned up.
+RTK Query owns server request/cache state. Redux owns shared profile, favourites, notes metadata and theme. Forms/drafts stay local. Access tokens persist **only in SecureStore**, never Redux or AsyncStorage. Notes and favourites queues capture account IDs and immutable snapshots; session versions reject stale completions. Notes metadata is saved before removed photo files are cleaned up.
 
 ### Authentication and typed navigation
 
 `signInSession` calls DummyJSON and waits for secure token saving before returning a whitelisted profile to `authSlice`. `restoreSession` reads SecureStore and verifies `/auth/me`; only 401/403 removes an invalid session. Network failures show Retry. `signOutSession` waits for secure deletion before Redux clears the user. `RootNavigator` conditionally mounts the guest/protected tree after verification. This is a demo-session gate, not a production backend authorization service.
 
-Route types live in `src/navigation/types.ts`: AuthStack has Login/Register; HomeStack has Home/Details; FavouritesStack has FavouritesList/Details. Both Details routes use `{ id: number, section?: 'journal' }`, not a full article object. The journal action requests `section: 'journal'` so the editor appears first.
+Route types live in `src/navigation/types.ts`: AuthStack has Login/Register; authenticated tabs are HomeTab, FavouritesTab, NotesTab and ProfileTab. Home/Favourites/Notes stacks share ID-based Details. NotesStack adds NotesList, AddNote and NoteEditor. Details uses `{ id: number, section?: 'notes' }`; NoteEditor uses `{ id: number }`. No full article object enters route params. Saved-card actions request `section: 'notes'` so the editor appears first.
 
 ### API and local persistence
 
 `spaceAPI.ts` uses `https://api.spaceflightnewsapi.net/v4/`: list requests use `articles/` with limit/offset; Details uses `articles/{id}/`. Generated RTK Query hooks provide loading/error/cache/refetch state. Runtime parsers validate identity/list shape, normalize optional metadata and reject a mismatched detail ID. Saved metadata provides a fallback when live details cannot load.
 
-AsyncStorage keys are `@orbit/favourites/{userId}`, `@orbit/journal/{userId}` and device-wide `@orbit/theme`. Queues preserve write order; account/version checks prevent stale results entering another session. Photos are copied to `Paths.document/orbit-photos/user-{id}/article-{id}/`; only relative metadata references enter Redux/AsyncStorage. Deleting an attachment validates ownership and never deletes the original gallery file.
+AsyncStorage keys are `@orbit/favourites/{userId}`, `@orbit/notes/{userId}` and device-wide `@orbit/theme`. Queues preserve write order; account/version checks prevent stale results entering another session. Photos are copied to `Paths.document/orbit-photos/user-{id}/article-{id}/`; only relative metadata references enter Redux/AsyncStorage. Deleting an attachment validates ownership and never deletes the original gallery file.
+
+### Existing-data migration
+
+`notesMigration.ts` is the only production module retaining the old storage-key name for compatibility. On account hydration it reads the current key, validates legacy data if present, merges nonconflicting entries, writes the new Notes key and reads it back byte-for-byte before deleting the old metadata key. Account-specific queues serialize concurrent migration. Photograph paths stay unchanged. Failures retain original content and show retry; missing historical update dates use an unknown-date sentinel, never a fabricated recent date.
+
+If both keys contain different versions of the same article, migration stops with a visible conflict error and preserves both originals. It does not silently pick a winner, overwrite newer text or delete photographs. Such a conflict requires explicit data recovery/repair before retry; there is no in-app conflict-merging UI. Do not uninstall or clear app data to resolve it.
 
 ### Camera, gallery and theme
 
 The camera flow checks permission and requests it when allowed; denial displays guidance and permanent denial offers Settings. Gallery uses the system image-only picker without requesting broad library access in the implemented flow. Cancellation changes nothing. Unsupported formats/oversized images are rejected; file-copy and storage failures are surfaced. App config supplies purpose strings and disables microphone permission. Native behavior still requires phone testing.
 
-Dark/light palettes and shared tokens come from `src/theme`; `useTheme` updates screen/input/journal colours. Navigation headers/tabs and status-bar appearance follow the selected mode. The preference survives logout; storage failure displays retry without blocking compulsory features.
+Dark/light palettes and shared tokens come from `src/theme`; `useTheme` updates screen/input/notes colours. Navigation headers/tabs and status-bar appearance follow the selected mode. The preference survives logout; storage failure displays retry without blocking compulsory features.
 
 ## Screenshots — real Android captures pending
 
-No application screenshots are supplied yet. The filenames below are planned destinations, not image links or claims that files exist. `docs/screenshots/.gitkeep` preserves the empty directory. Capture all eight on your Android phone using harmless demo content; hide notifications and personal information.
+No application screenshots are supplied yet. The filenames below are planned destinations, not image links or claims that files exist. `docs/screenshots/.gitkeep` preserves the empty directory. Capture all ten on your Android phone using harmless demo content; hide notifications and personal information.
 
 | Planned filename | Exact capture |
 | --- | --- |
@@ -122,7 +138,9 @@ No application screenshots are supplied yet. The filenames below are planned des
 | `docs/screenshots/favourites.png` | Saved article with clearly visible Add/Edit Note & Photos action |
 | `docs/screenshots/personal-note.png` | Saved note reopened with the editor/edit controls visible |
 | `docs/screenshots/photo-attachments.png` | Camera/Gallery controls and at least two real demo attachments |
-| `docs/screenshots/light-mode.png` | Home or journal in light mode with readable content |
+| `docs/screenshots/light-mode.png` | Home or notes in light mode with readable content |
+| `docs/screenshots/notes.png` | Dedicated Notes list with actual counts, search/filter/sort controls and a saved card |
+| `docs/screenshots/profile.png` | Profile initials, real statistics, theme settings and Logout |
 
 After copying the genuine files here, replace this pending section with a two-column table of images (Authentication, Discovery, Favourites & Notes, Photos & Theme), using relative paths and descriptive alt text. Embed only files that exist. Portrait captures should retain their aspect ratio. Screen capture after relaunch is useful additional persistence evidence if the rubric requests it.
 
@@ -132,7 +150,7 @@ These explanations describe observed implementation choices. Review the code and
 
 1. **Separate secure session services from Redux profile state.** SecureStore owns the persisted access token; actions/reducers whitelist public profile fields. Benefit: shared UI state stays serializable and credentials stay out of Redux. Trade-off: cold start requires remote session verification and expired sessions require login because refresh is not implemented. Understand `authSession.ts`, `authSlice.ts` and `RootNavigator.tsx`.
 2. **Use RTK Query for server data and typed ID-based navigation.** Details fetches by route ID and can fall back to saved metadata. Benefit: centralized request/cache/error handling and small route params. Trade-off: live content depends on the external API; runtime validation and saved-data fallbacks still need explicit code. Understand `spaceAPI.ts`, `navigation/types.ts` and `DetailsScreen.tsx`.
-3. **Persist journal metadata separately from app-owned photo files.** Queued transactions save account-scoped metadata before deleting unused copies; session versions guard stale results. Benefit: gallery originals are protected and storage writes cannot casually overwrite newer snapshots. Trade-off: cleanup/rollback logic is more complex, native operations can stall queues, and data is local without cloud backup. Understand `journalActions.ts`, `journalServices.ts`, `photoStorage.ts` and `favouritesPersistence.ts`.
+3. **Persist notes metadata separately from app-owned photo files.** Queued transactions save account-scoped metadata before deleting unused copies; session versions guard stale results. Benefit: gallery originals are protected and storage writes cannot casually overwrite newer snapshots. Trade-off: cleanup/rollback logic is more complex, native operations can stall queues, and data is local without cloud backup. Understand `notesActions.ts`, `notesServices.ts`, `photoStorage.ts` and `favouritesPersistence.ts`.
 
 ## Verification
 
@@ -146,9 +164,9 @@ npx expo install --check
 npx expo export --platform android --output-dir .cache/audit-android
 ```
 
-Latest UI regression results, 12 December 2026: **23 suites / 166 tests passed**, zero failing tests; TypeScript and lint passed; Expo Doctor 20/20. The earlier audit verified SDK compatibility and Android production Hermes export; these were not repeated for the UI phase. Historical pre-redesign coverage: statements 88.25%, branches 81.79%, functions 85.66%, lines 90.99% of exercised files (not current whole-source coverage). HTML report: `coverage/lcov-report/index.html` after running coverage. See [TEST_REPORT.md](TEST_REPORT.md) for command evidence, initial failures and mandatory device checks.
+Latest Notes/product regression results, 12 December 2026: **26 suites / 184 tests passed**, zero failing tests; TypeScript and lint passed; Expo Doctor 20/20; SDK compatibility passed. Current exercised-file coverage: statements 87.91%, branches 81.25%, functions 84.38%, lines 90.96% (not whole-source coverage). HTML report: `coverage/lcov-report/index.html` after running coverage. See [TEST_REPORT.md](TEST_REPORT.md) for export evidence, initial failures and mandatory device checks.
 
-Mocked unit/integration tests cover validation, secure session contracts, reducers, query endpoints/cache/errors, account isolation, storage races/failures, journal CRUD, camera permission/cancel branches and theme persistence. The journal navigation test mounts real navigators/screens; native services remain mocked.
+Mocked unit/integration tests cover validation, secure session contracts, reducers, query endpoints/cache/errors, account isolation, storage races/failures, notes CRUD, camera permission/cancel branches and theme persistence. The notes navigation test mounts real navigators/screens; native services remain mocked.
 
 ## Limitations and submission
 
@@ -162,6 +180,6 @@ Use [DEMO_SCRIPT.md](DEMO_SCRIPT.md) for the narrated demonstration (under three
 
 ## Image credits
 
-Bundled Saturn image: NASA/JPL/Space Science Institute, [Saturn … Four Years On, PIA11141](https://science.nasa.gov/photojournal/saturn-four-years-on/), reused for the authentication hero and missing-article fallback. Earth asset: NASA, PIA18033. No new image downloads were added for the redesign. Real article image rights belong to their respective publishers; access to the news API does not grant a blanket reuse licence. Follow [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) and individual asset credits. No NASA endorsement is implied.
+Bundled Saturn image: NASA/JPL/Space Science Institute, [Saturn … Four Years On, PIA11141](https://science.nasa.gov/photonotes/saturn-four-years-on/), reused for the authentication hero and missing-article fallback. Earth asset: NASA, PIA18033. No new image downloads were added for the redesign. Real article image rights belong to their respective publishers; access to the news API does not grant a blanket reuse licence. Follow [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) and individual asset credits. No NASA endorsement is implied.
 
 Expo API references checked against [SDK 58](https://docs.expo.dev/versions/v58.0.0/), [FileSystem](https://docs.expo.dev/versions/v58.0.0/sdk/filesystem/) and [ImagePicker](https://docs.expo.dev/versions/v58.0.0/sdk/imagepicker/).

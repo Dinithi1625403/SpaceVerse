@@ -8,7 +8,7 @@ Prepared 12 December 2026 for IN3210 Assignment 2. **The assignment PDF is unava
 - [x] Space & Science implementation: real Spaceflight News list/detail endpoints and article screens present; automated/API evidence in TEST_REPORT.md.
 - [x] Authentication implementation: validation, simulated registration disclosure, SecureStore session services and separate navigation flows present and service-tested.
 - [x] Persistent favourites implementation: account-specific keys, hydration gating, ordered writes and duplicate prevention covered by automated tests.
-- [x] Compulsory Personal Notes & Photos implementation: direct saved-card action, note create/edit/delete, camera/gallery attachments, app-owned copies, preview/removal and retained journal. Automated native calls are mocked.
+- [x] Compulsory Personal Notes & Photos implementation: direct saved-card action, note create/edit/delete, camera/gallery attachments, app-owned copies, preview/removal and retained notes. Automated native calls are mocked.
 - [x] Optional persistent dark/light theme implemented and automatically tested; whether it earns bonus marks is unknown.
 - [ ] Complete real Android end-to-end/device checklist below; resolve any failures before claiming completion.
 - [ ] Compare all implemented features against the actual rubric; do not infer requirements or marks from feature names.
@@ -37,7 +37,7 @@ Prepared 12 December 2026 for IN3210 Assignment 2. **The assignment PDF is unava
 - [ ] Capture favourites.png: saved card and Add/Edit Note & Photos action.
 - [ ] Capture personal-note.png: genuinely saved/reopened note and edit controls.
 - [ ] Capture photo-attachments.png: real harmless attachments and Camera/Gallery controls.
-- [ ] Capture light-mode.png: readable Home or journal in light mode.
+- [ ] Capture light-mode.png: readable Home or notes in light mode.
 - [ ] Copy images to the exact docs/screenshots/ paths in README; integrate real images into a two-column README gallery only after files exist. Check all links on GitHub.
 - [ ] Review the three README design decisions and explain benefits/trade-offs in your own words.
 - [ ] Complete the personal reflections and any genuine personal-correction section in AI_USAGE.md; do not invent experiences.
@@ -86,3 +86,17 @@ Prepared 12 December 2026 for IN3210 Assignment 2. **The assignment PDF is unava
 6. Review `git status` and `git diff`, commit remaining submission material selectively, push the intended branch yourself and verify anonymous repository access and final content.
 7. Enter the verified repository/demo/build links and upload required files to the exact university portal. Preview/download the uploaded artefacts and check permissions before final submission.
 8. Save the submission confirmation and timestamp. Mark this checklist complete only after those actions actually succeed.
+
+## Four-tab Notes enhancement update
+
+- [x] Home | Favourites | Notes | Profile implemented with typed routes; Notes selection/editor and Profile are inside the authenticated flow.
+- [x] Home loaded-page search/inferred categories and Favourites search implemented; no extra API or private-key dependency.
+- [x] Notes text/title search, actual-date/title sorting, text/photo filters, photo-only cards and shared Profile statistics covered by selector/mounted tests.
+- [x] Account-specific Notes migration verifies the new copy before old-key removal; tests cover failure/retry, isolation, idempotence and unchanged photo references. Conflicting same-article versions remain preserved and visibly blocked for explicit recovery.
+- [x] Latest checks: 26 suites / 184 tests; TypeScript/lint passed; Doctor 20/20; compatible SDK dependencies; Android Hermes export passed (1039 modules). Coverage: statements 87.91%, branches 81.25%, functions 84.38%, lines 90.96% of exercised files.
+- [x] README, AI record, audit, test report, evaluation guide and provisional 2:55 demo/source walkthrough updated. No PDF was found; exact assignment video rules remain unverified.
+- [ ] Capture `docs/screenshots/notes.png` and `profile.png` in addition to the eight existing destinations; refresh all actual screenshots after the new navigation is verified.
+- [ ] On an existing installation, back up appropriately, launch without clearing app data and verify migrated note text/association/timestamps/photos survive. Never clear data to resolve a migration error.
+- [ ] Test all four tabs, Add Note favourite selection, edit/delete-text versus delete-entry, camera/gallery, search/sort/filter, Profile live counts/theme/logout and restart/account isolation on Android.
+- [ ] If a migration conflict is reported, preserve both original keys/photos and recover the conflicting records explicitly; no in-app conflict merging is provided.
+- [ ] Complete personal reflections, actual device results and final screenshot/video/public-repository/submission access checks. Optional APOD/facts/extra animation were deliberately skipped.
