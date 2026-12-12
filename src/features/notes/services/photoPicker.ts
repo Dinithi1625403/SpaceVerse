@@ -1,5 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
-import { PHOTO_BYTE_LIMIT, PhotoPermissionError } from '../types';
+import { PHOTO_BYTE_LIMIT, PhotoPermissionError } from '../notesTypes';
 
 export type SelectedPhoto = { uri: string; extension: 'jpg' | 'png' | 'webp' };
 export interface PhotoPicker { pick(source: 'camera' | 'gallery'): Promise<SelectedPhoto | null> }

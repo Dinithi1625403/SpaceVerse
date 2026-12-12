@@ -31,7 +31,7 @@ function createUI(colors: ThemeColors) {
     input: { minHeight: 56, fontSize: typography.body, color: colors.text, padding: spacing.md },
     noteInput: { minHeight: 172, color: colors.text, backgroundColor: colors.input, padding: spacing.md, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, fontSize: typography.body, lineHeight: 26 },
     divider: { height: 1, backgroundColor: colors.border },
-    journal: { borderRadius: radius.lg, backgroundColor: colors.journal, borderWidth: 1, borderColor: colors.border, padding: spacing.md, gap: spacing.md },
+    notes: { borderRadius: radius.lg, backgroundColor: colors.notes, borderWidth: 1, borderColor: colors.border, padding: spacing.md, gap: spacing.md },
     state: { padding: spacing.lg, gap: spacing.md, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
     photoTile: { flexBasis: 112, flexGrow: 1, minWidth: 0, gap: spacing.sm },
     photo: { width: '100%', aspectRatio: 1, borderRadius: radius.sm },

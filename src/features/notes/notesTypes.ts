@@ -7,28 +7,28 @@ export const ACCOUNT_PHOTO_LIMIT = 40;
 export const ENTRY_LIMIT = 100;
 export const PHOTO_BYTE_LIMIT = 8 * 1024 * 1024;
 export type PhotoAttachment = { id: string; path: string; createdAt: string };
-export type JournalEntry = { articleId: number; title: string; note: string; photos: PhotoAttachment[]; updatedAt: string };
-export type JournalEntries = Record<number, JournalEntry>;
-export type JournalTarget = { userId: number; version: number; articleId: number };
-export type JournalState = {
+export type NoteEntry = { articleId: number; title: string; note: string; photos: PhotoAttachment[]; updatedAt: string };
+export type NoteEntries = Record<number, NoteEntry>;
+export type NoteTarget = { userId: number; version: number; articleId: number };
+export type NotesState = {
   userId: number | null;
   version: number;
   hydration: 'idle' | 'loading' | 'ready' | 'error';
-  entries: JournalEntries;
+  entries: NoteEntries;
   busy: boolean;
   requestId: string | null;
   error: string | null;
   warning: string | null;
   canOpenSettings: boolean;
 };
-export type JournalRootState = { auth: AuthState; favourites: FavouritesState; journal: JournalState };
-export type JournalChange = JournalTarget & (
+export type NotesRootState = { auth: AuthState; favourites: FavouritesState; notes: NotesState };
+export type NotesChange = NoteTarget & (
   { kind: 'saveNote'; note: string } | { kind: 'deleteNote' } |
   { kind: 'addPhoto'; source: 'camera' | 'gallery' } |
   { kind: 'removePhoto'; photoId: string } | { kind: 'deleteEntry' } | { kind: 'cleanup' }
 );
-export function matchesJournalSession(state: JournalRootState, target: JournalTarget): boolean {
-  return state.auth.user?.id === target.userId && state.journal.userId === target.userId && state.journal.version === target.version && state.journal.hydration === 'ready';
+export function matchesNotesSession(state: NotesRootState, target: NoteTarget): boolean {
+  return state.auth.user?.id === target.userId && state.notes.userId === target.userId && state.notes.version === target.version && state.notes.hydration === 'ready';
 }
 export function validNote(note: string): string {
   const trimmed = note.trim();

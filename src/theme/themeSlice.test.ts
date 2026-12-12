@@ -50,7 +50,7 @@ function contrast(first: string, second: string) {
 test.each(['light', 'dark'] as const)('%s palettes maintain 4.5:1 for normal text and buttons', (mode) => {
   const colors = getTheme(mode).colors;
   for (const foreground of [colors.text, colors.muted, colors.secondary, colors.success, colors.warning, colors.error]) {
-    for (const background of [colors.background, colors.surface, colors.elevated, colors.input, colors.journal]) {
+    for (const background of [colors.background, colors.surface, colors.elevated, colors.input, colors.notes]) {
       expect(contrast(foreground, background)).toBeGreaterThanOrEqual(4.5);
     }
   }

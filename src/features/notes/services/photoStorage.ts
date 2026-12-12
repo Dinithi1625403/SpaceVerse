@@ -1,13 +1,13 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import { nanoid } from '@reduxjs/toolkit';
-import { PHOTO_BYTE_LIMIT, type JournalEntries, type PhotoAttachment } from '../types';
+import { PHOTO_BYTE_LIMIT, type NoteEntries, type PhotoAttachment } from '../notesTypes';
 import { validPhotoPath } from './photoPaths';
 import type { SelectedPhoto } from './photoPicker';
 
 export interface PhotoStorage {
   copy(userId: number, articleId: number, source: SelectedPhoto): Promise<PhotoAttachment>;
   remove(userId: number, articleId: number, photo: PhotoAttachment): Promise<void>;
-  cleanup(userId: number, entries: JournalEntries): Promise<void>;
+  cleanup(userId: number, entries: NoteEntries): Promise<void>;
 }
 function ownedFile(userId: number, articleId: number, photo: PhotoAttachment) {
   if (!validPhotoPath(userId, articleId, photo.id, photo.path)) throw new Error('Invalid photograph path.');

@@ -1,8 +1,8 @@
-import { journalStorage, type JournalStorage } from './journalStorage';
+import { notesStorage, type NotesStorage } from './notesStorage';
 import { photoStorage, type PhotoStorage } from './photoStorage';
 import { photoPicker, type PhotoPicker } from './photoPicker';
 
-export function createJournalServices(storage: JournalStorage = journalStorage, photos: PhotoStorage = photoStorage, picker: PhotoPicker = photoPicker) {
+export function createNotesServices(storage: NotesStorage = notesStorage, photos: PhotoStorage = photoStorage, picker: PhotoPicker = photoPicker) {
   let queue: Promise<unknown> = Promise.resolve();
   return {
     storage, photos, picker,
@@ -13,4 +13,4 @@ export function createJournalServices(storage: JournalStorage = journalStorage, 
     },
   };
 }
-export type JournalServices = ReturnType<typeof createJournalServices>;
+export type NotesServices = ReturnType<typeof createNotesServices>;

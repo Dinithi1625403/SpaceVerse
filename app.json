@@ -28,8 +28,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Orbit lets you attach selected photographs to your personal space journal.",
-          "cameraPermission": "Orbit uses your camera to capture photographs for your personal journal.",
+          "photosPermission": "Orbit lets you attach selected photographs to your personal space notes.",
+          "cameraPermission": "Orbit uses your camera to capture photographs for your personal notes.",
           "microphonePermission": false
         }
       ]

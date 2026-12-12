@@ -25,6 +25,6 @@ export default function SpaceCard({ item, onPress, children, featured = false }:
   <View style={{ paddingHorizontal: spacing.md, paddingBottom: spacing.md, alignItems: 'flex-start' }}>
    <FavouriteButton article={item} />
   </View>
-  {children && <View style={{ marginHorizontal: spacing.sm, padding: spacing.md, borderRadius: 16, backgroundColor: colors.journal, borderWidth: 1, borderColor: colors.border }}>{children}</View>}
+  {children && <View style={{ marginHorizontal: spacing.sm, padding: spacing.md, borderRadius: 16, backgroundColor: colors.notes, borderWidth: 1, borderColor: colors.border }}>{children}</View>}
  </View>;
 }

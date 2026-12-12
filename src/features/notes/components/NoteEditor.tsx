@@ -5,17 +5,17 @@ import { useNavigation, usePreventRemove } from '@react-navigation/native';
 import AppButton from '../../../components/AppButton';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { useTheme } from '../../../theme';
-import { selectPersonalNote } from '../selectors';
-import { changeJournal } from '../services/journalActions';
-import { matchesJournalSession, NOTE_LIMIT, type JournalTarget } from '../types';
+import { selectPersonalNote } from '../notesSelectors';
+import { changeNotes } from '../services/notesActions';
+import { matchesNotesSession, NOTE_LIMIT, type NoteTarget } from '../notesTypes';
 
-export default function NoteEditor({ target, editable }: { target: JournalTarget; editable: boolean }) {
+export default function NoteEditor({ target, editable }: { target: NoteTarget; editable: boolean }) {
  const { colors, ui, isDark } = useTheme();
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
   const note = useAppSelector((state) => selectPersonalNote(state, target.articleId));
-  const busy = useAppSelector((state) => state.journal.busy);
-  const active = useAppSelector((state) => matchesJournalSession(state, target));
+  const busy = useAppSelector((state) => state.notes.busy);
+  const active = useAppSelector((state) => matchesNotesSession(state, target));
   const [draft, setDraft] = useState(note);
   const [editing, setEditing] = useState(true);
   const [feedback, setFeedback] = useState('');
@@ -32,7 +32,7 @@ export default function NoteEditor({ target, editable }: { target: JournalTarget
     setFeedback('');
     if (!deleting && !draft.trim()) { setFeedback('Write a note before saving.'); return; }
     try {
-      const result = await dispatch(changeJournal(deleting ? { ...target, kind: 'deleteNote' } : { ...target, kind: 'saveNote', note: draft })).unwrap();
+      const result = await dispatch(changeNotes(deleting ? { ...target, kind: 'deleteNote' } : { ...target, kind: 'saveNote', note: draft })).unwrap();
       if (mounted.current && !result.canceled) {
         setDraft(result.entries?.[target.articleId]?.note ?? '');
         setEditing(false);

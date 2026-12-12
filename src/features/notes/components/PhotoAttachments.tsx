@@ -5,12 +5,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import AppButton from '../../../components/AppButton';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { radius, spacing, useTheme } from '../../../theme';
-import { selectArticlePhotos } from '../selectors';
-import { changeJournal } from '../services/journalActions';
+import { selectArticlePhotos } from '../notesSelectors';
+import { changeNotes } from '../services/notesActions';
 import { resolvePhotoUri } from '../services/photoStorage';
-import { ACCOUNT_PHOTO_LIMIT, PHOTO_LIMIT, type JournalTarget, type PhotoAttachment } from '../types';
+import { ACCOUNT_PHOTO_LIMIT, PHOTO_LIMIT, type NoteTarget, type PhotoAttachment } from '../notesTypes';
 
-function PhotoTile({ photo, target, editable, busy, onPreview }: { photo: PhotoAttachment; target: JournalTarget; editable: boolean; busy: boolean; onPreview: (uri: string) => void }) {
+function PhotoTile({ photo, target, editable, busy, onPreview }: { photo: PhotoAttachment; target: NoteTarget; editable: boolean; busy: boolean; onPreview: (uri: string) => void }) {
  const { colors, ui } = useTheme();
   const dispatch = useAppDispatch();
   const [broken, setBroken] = useState(false);
@@ -20,16 +20,16 @@ function PhotoTile({ photo, target, editable, busy, onPreview }: { photo: PhotoA
       {uri && !broken ? <Image source={{ uri }} style={ui.photo} onError={() => setBroken(true)} accessibilityLabel="Personal photograph" /> : <View style={{ padding: spacing.md, gap: spacing.sm }}><Feather name="image" size={24} color={colors.muted} /><Text style={ui.body}>Photo unavailable. Remove it and attach a new copy.</Text></View>}
     </Pressable>
     {editable && <AppButton title="Remove photo" icon="trash-2" secondary destructive disabled={busy} onPress={() => Alert.alert('Remove photograph?', 'Only Orbit\'s copy will be removed. The original in your gallery will stay.', [
-      { text: 'Cancel', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: () => { void dispatch(changeJournal({ ...target, kind: 'removePhoto', photoId: photo.id })); } },
+      { text: 'Cancel', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: () => { void dispatch(changeNotes({ ...target, kind: 'removePhoto', photoId: photo.id })); } },
     ])} />}
   </View>;
 }
-export default function PhotoAttachments({ target, editable }: { target: JournalTarget; editable: boolean }) {
+export default function PhotoAttachments({ target, editable }: { target: NoteTarget; editable: boolean }) {
  const { colors, ui } = useTheme();
   const dispatch = useAppDispatch();
   const photos = useAppSelector((state) => selectArticlePhotos(state, target.articleId));
-  const busy = useAppSelector((state) => state.journal.busy);
-  const total = useAppSelector((state) => Object.values(state.journal.entries).reduce((sum, entry) => sum + entry.photos.length, 0));
+  const busy = useAppSelector((state) => state.notes.busy);
+  const total = useAppSelector((state) => Object.values(state.notes.entries).reduce((sum, entry) => sum + entry.photos.length, 0));
   const [preview, setPreview] = useState<string>();
   const [previewError, setPreviewError] = useState(false);
   const disabled = busy || photos.length >= PHOTO_LIMIT || total >= ACCOUNT_PHOTO_LIMIT;
@@ -42,8 +42,8 @@ export default function PhotoAttachments({ target, editable }: { target: Journal
       {photos.map((photo) => <PhotoTile key={photo.id} photo={photo} target={target} editable={editable} busy={busy} onPreview={(uri) => { setPreviewError(false); setPreview(uri); }} />)}
     </View>
     {editable && <View style={ui.row}>
-      <View style={{ flexGrow: 1, flexBasis: 120 }}><AppButton title="Camera" icon="camera" disabled={disabled} onPress={() => { void dispatch(changeJournal({ ...target, kind: 'addPhoto', source: 'camera' })); }} /></View>
-      <View style={{ flexGrow: 1, flexBasis: 120 }}><AppButton title="Gallery" icon="image" secondary disabled={disabled} onPress={() => { void dispatch(changeJournal({ ...target, kind: 'addPhoto', source: 'gallery' })); }} /></View>
+      <View style={{ flexGrow: 1, flexBasis: 120 }}><AppButton title="Camera" icon="camera" disabled={disabled} onPress={() => { void dispatch(changeNotes({ ...target, kind: 'addPhoto', source: 'camera' })); }} /></View>
+      <View style={{ flexGrow: 1, flexBasis: 120 }}><AppButton title="Gallery" icon="image" secondary disabled={disabled} onPress={() => { void dispatch(changeNotes({ ...target, kind: 'addPhoto', source: 'gallery' })); }} /></View>
     </View>}
     <Modal visible={!!preview} transparent={false} animationType="none" onRequestClose={() => setPreview(undefined)}>
       <SafeAreaView style={[ui.screen, { backgroundColor: colors.modal }]} edges={['top', 'bottom', 'left', 'right']}><View style={{ flex: 1, padding: spacing.md, gap: spacing.md }}>

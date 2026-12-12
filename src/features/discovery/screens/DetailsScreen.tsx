@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Linking, Platform, ScrollView, Text, View, type S
 import { Feather } from '@expo/vector-icons';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { FavouritesStackParamList, HomeStackParamList } from '../../../navigation/types';
+import type { FavouritesStackParamList, HomeStackParamList, NotesStackParamList } from '../../../navigation/types';
 import FavouriteButton from '../../../components/FavouriteButton';
 import FavouritesStatus from '../../favourites/components/FavouritesStatus';
 import AppButton from '../../../components/AppButton';
@@ -13,22 +13,22 @@ import { useGetArticleByIdQuery } from '../services/spaceAPI';
 import { formatPublicationDate, safeArticleUrl } from '../utils/article';
 import { useTheme } from '../../../theme';
 import { useAppSelector } from '../../../store/hooks';
-import { selectJournalEntry } from '../../journal/selectors';
-import JournalSection from '../../journal/components/JournalSection';
+import { selectNoteByArticleId } from '../../notes/notesSelectors';
+import NotesSection from '../../notes/components/NotesSection';
 
-type DetailsProps = NativeStackScreenProps<HomeStackParamList, 'Details'> | NativeStackScreenProps<FavouritesStackParamList, 'Details'>;
+type DetailsProps = NativeStackScreenProps<HomeStackParamList, 'Details'> | NativeStackScreenProps<FavouritesStackParamList, 'Details'> | NativeStackScreenProps<NotesStackParamList, 'Details'>;
 export default function DetailsScreen({ route, navigation }: DetailsProps) {
  const { colors, ui } = useTheme();
   const id = route.params.id;
-  const journalFirst = route.params.section === 'journal';
+  const notesFirst = route.params.section === 'notes';
   const scroll = useRef<ScrollViewInstance>(null);
-  useEffect(() => { scroll.current?.scrollTo({ y: 0, animated: false }); }, [id, journalFirst]);
+  useEffect(() => { scroll.current?.scrollTo({ y: 0, animated: false }); }, [id, notesFirst]);
   const insets = useSafeAreaInsets();
   const validId = Number.isSafeInteger(id) && id > 0;
   const { currentData, isLoading, isFetching, isError, error, refetch } = useGetArticleByIdQuery(id, { skip: !validId });
   const savedArticle = useAppSelector((state) => state.favourites.articles.find((article) => article.id === id));
-  const entry = useAppSelector((state) => selectJournalEntry(state, id));
-  const item = currentData ?? savedArticle ?? (entry ? { id, title: entry.title, summary: 'Saved personal journal. Live article content is not available yet.' } : undefined);
+  const entry = useAppSelector((state) => selectNoteByArticleId(state, id));
+  const item = currentData ?? savedArticle ?? (entry ? { id, title: entry.title, summary: 'Saved personal notes. Live article content is not available yet.' } : undefined);
   const [linkError, setLinkError] = useState<string>();
   const [opening, setOpening] = useState(false);
   const unavailable = !validId || (error && 'status' in error && error.status === 404);
@@ -44,9 +44,9 @@ export default function DetailsScreen({ route, navigation }: DetailsProps) {
   return <SafeAreaView style={ui.screen} edges={['left', 'right']}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={insets.top + 56}>
       <ScrollView ref={scroll} contentContainerStyle={ui.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-        {validId && journalFirst && <>
+        {validId && notesFirst && <>
           <Text style={ui.label}>{item?.title || 'Your saved article'}</Text>
-          <JournalSection articleId={id} article={item} />
+          <NotesSection articleId={id} article={item} />
         </>}
         {!item ? unavailable ? <ArticleState title="Article unavailable" message="This story may have been removed." /> : isLoading || isFetching ?
           <ArticleState title="Opening your discovery" loading /> : isError ?
@@ -57,14 +57,14 @@ export default function DetailsScreen({ route, navigation }: DetailsProps) {
             <Text accessibilityRole="header" style={ui.title}>{item.title || 'Untitled article'}</Text>
             <FavouritesStatus />
             <FavouriteButton article={item} />
-            {validId && !journalFirst && <JournalSection articleId={id} article={item} />}
+            {validId && !notesFirst && <NotesSection articleId={id} article={item} />}
             <View style={{ gap: 8 }}><Text style={ui.label}>THE STORY</Text><Text style={ui.reading}>{item.summary || 'No summary is available. Read the original article for more information.'}</Text></View>
             {!currentData && isFetching && <Text style={ui.body}>Showing saved information while checking the latest article.</Text>}
-            {isError && <ArticleState title="Live article could not be loaded" message="Your saved information and personal journal are still available." onRetry={() => { void refetch(); }} />}
+            {isError && <ArticleState title="Live article could not be loaded" message="Your saved information and personal notes are still available." onRetry={() => { void refetch(); }} />}
             {url ? <AppButton title="Read original article" icon="external-link" loading={opening} onPress={() => { void openOriginal(); }} /> : <Text style={ui.body}>Original article link unavailable.</Text>}
             {linkError && <Text accessibilityRole="alert" style={ui.error}>{linkError}</Text>}
           </>}
-        {validId && !journalFirst && !item && <JournalSection articleId={id} article={item} />}
+        {validId && !notesFirst && !item && <NotesSection articleId={id} article={item} />}
         <AppButton title="Back to discoveries" icon="arrow-left" secondary onPress={() => navigation.goBack()} />
       </ScrollView>
     </KeyboardAvoidingView>
