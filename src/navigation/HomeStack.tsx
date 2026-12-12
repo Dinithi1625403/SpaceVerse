@@ -4,14 +4,13 @@ import DetailsScreen from '../features/discovery/screens/DetailsScreen';
 import { View } from 'react-native';
 import ThemeToggle from '../components/ThemeToggle';
 import LogoutButton from '../components/LogoutButton';
-import { useAppSelector } from '../store/hooks';
-import { selectAuthUser } from '../features/auth/authSlice';
+import { useTheme } from '../theme';
 import type { HomeStackParamList } from './types';
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 export default function HomeStack() {
- const user = useAppSelector(selectAuthUser);
- return <Stack.Navigator screenOptions={{ headerRight: () => <View style={{ flexDirection: 'row' }}><ThemeToggle /><LogoutButton /></View>, headerBackButtonDisplayMode: 'minimal' }}>
-  <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'Orbit ? ' + user?.firstName }} />
+ const { colors, ui } = useTheme();
+ return <Stack.Navigator screenOptions={{ headerTitleStyle: ui.navTitle, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text, headerShadowVisible: false, headerRight: () => <View style={{ flexDirection: 'row', gap: 4 }}><ThemeToggle /><LogoutButton /></View>, headerBackButtonDisplayMode: 'minimal' }}>
+  <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'orbit.' }} />
   <Stack.Screen name="Details" component={DetailsScreen} options={{ title: 'Discovery' }} />
  </Stack.Navigator>;
 }
