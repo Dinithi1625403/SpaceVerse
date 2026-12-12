@@ -1,16 +1,19 @@
 // Toggle favourite state only after account favourites finish restoring.
 import { Feather } from '@expo/vector-icons';
 import { Pressable, Text } from 'react-native';
-import type { SpaceArticle } from '../features/discovery/types/article';
 import { selectFavouritesReady, selectIsFavourite, toggleFavourite } from '../features/favourites/favouritesSlice';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { radius, spacing, useTheme } from '../theme';
 
-export default function FavouriteButton({ article }: { article: SpaceArticle }) {
+export default function FavouriteButton({ article }: { article: Parameters<typeof toggleFavourite>[0] }) {
  const { colors } = useTheme();
   const dispatch = useAppDispatch();
-  const saved = useAppSelector((state) => selectIsFavourite(state, article.id));
-  const ready = useAppSelector(selectFavouritesReady);
+  const saved = useAppSelector((state) =>
+    selectIsFavourite(state as unknown as Parameters<typeof selectIsFavourite>[0], article.id)
+  );
+  const ready = useAppSelector((state) =>
+    selectFavouritesReady(state as unknown as Parameters<typeof selectFavouritesReady>[0])
+  );
   const title = article.title || 'this article';
   return <Pressable
     accessibilityRole="button"
