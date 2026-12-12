@@ -1,5 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { spaceApi } from './spaceAPI';
+import { parseArticle, parseArticles, spaceApi } from './spaceAPI';
 
 function makeStore() {
   return configureStore({
@@ -9,6 +9,17 @@ function makeStore() {
 }
 const article = { id: 42, title: 'A space story', summary: null, image_url: null };
 const originalFetch = globalThis.fetch;
+test('normalizes unexpected metadata and excludes unrelated response fields', () => {
+  expect(parseArticle({ id: 42, title: {}, summary: 12, image_url: [], secret: 'discard' })).toEqual({ id: 42, title: null, summary: null, image_url: null });
+});
+test.each([null, {}, { id: -1 }, { id: 1.5 }, { id: '42' }])('rejects invalid article identity: %p', (value) => {
+  expect(() => parseArticle(value)).toThrow('invalid article');
+});
+test('validates list structure and prevents duplicate list keys', () => {
+  expect(() => parseArticles({ count: 1, results: null })).toThrow('invalid article list');
+  expect(() => parseArticles({ count: 1, results: [null] })).toThrow('invalid article');
+  expect(parseArticles({ count: 2, results: [article, article] }).results).toEqual([article]);
+});
 beforeEach(() => { jest.useFakeTimers(); });
 afterEach(() => { globalThis.fetch = originalFetch; jest.clearAllTimers(); jest.useRealTimers(); });
 
@@ -50,4 +61,19 @@ test('an empty response is a successful query', async () => {
   const request = store.dispatch(spaceApi.endpoints.getArticles.initiate());
   try { expect((await request.unwrap()).results).toEqual([]); }
   finally { request.unsubscribe(); store.dispatch(spaceApi.util.resetApiState()); }
+});
+
+test.each([{ id: 99 }, { id: 42, title: { unexpected: true } }])('detail response identity and metadata are checked: %p', async (response) => {
+  globalThis.fetch = jest.fn().mockImplementation(async () => new Response(JSON.stringify(response), { status: 200 }));
+  const log = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  const store = makeStore();
+  const request = store.dispatch(spaceApi.endpoints.getArticleById.initiate(42));
+  try {
+    if (response.id !== 42) {
+      await expect(request.unwrap()).rejects.toMatchObject({ message: expect.stringContaining('different article') });
+      expect(spaceApi.endpoints.getArticleById.select(42)(store.getState()).data).toBeUndefined();
+    } else {
+      expect(await request.unwrap()).toEqual({ id: 42, title: null });
+    }
+  } finally { request.unsubscribe(); store.dispatch(spaceApi.util.resetApiState()); log.mockRestore(); }
 });
