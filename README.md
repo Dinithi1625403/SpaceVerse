@@ -2,7 +2,7 @@
 
 IN3210 Mobile Applications Development, Assignment 2. Assigned domain: **2 ? Space & Science**. Assigned twist: **4 ? Personal Notes & Photos** (pending).
 
-Orbit now covers authentication, live RTK Query discovery, persistent favourites and the compulsory Personal Notes & Photos feature. See the Personal Notes & Photos section below for the current implementation, checks and device checklist.
+Orbit now covers authentication, live discovery, persistent favourites, Personal Notes & Photos and persistent dark/light mode. See the latest feature reports below for implementation, verification and device checklists.
 
 ## Run
 
@@ -30,7 +30,7 @@ Expo 58, React Native 0.88, React 19, TypeScript, React Navigation 7 native stac
 - `src/store`: configureStore, inferred RootState/AppDispatch and typed Redux hooks.
 - `src/navigation`: typed route lists and navigators.
 - `src/components`: reusable controls, auth layout, loading, logout and SpaceCard.
-- `src/theme/index.ts`: colours, spacing, radius, typography and shared styles.
+- `src/theme`: typed dark/light palettes, cached shared styles, Redux theme state, useTheme, device-wide storage and persistence tests.
 - `assets/images`: local medium-size NASA JPEGs, approximately 269 KB combined.
 
 Navigation has one NavigationContainer:
@@ -665,3 +665,146 @@ Remaining work: perform the physical-device checklist, review the actual assignm
 References reviewed: [SDK 58 ImagePicker](https://docs.expo.dev/versions/v58.0.0/sdk/imagepicker/), [SDK 58 FileSystem](https://docs.expo.dev/versions/v58.0.0/sdk/filesystem/), [React Navigation draft protection](https://reactnavigation.org/docs/use-prevent-remove/) and [KeyboardAvoidingView](https://reactnative.dev/docs/keyboardavoidingview).
 
 Feature commits for this phase: `97e57da` (journal state/storage/file transactions and existing photo dependencies), `b4ae177` (note and photograph UI), `c3214e5` (Details/Favourites integration), `fbd1ac5` (41 new tests). The accompanying documentation commit records this implementation report and AI usage. Nothing was pushed.
+
+## Persistent dark/light mode - 12 December 2026
+
+This section is the current theme status and supersedes historical statements that the theme bonus is pending. This is the final new feature phase; no unrelated feature was introduced.
+
+### Audit and completed work
+
+The working tree was clean after the student's `acb18e9` TypeScript/settings commit. Existing authentication, Spaceflight News RTK Query, favourites, journal/file persistence, typed navigation and 117 tests were present. No partial light-mode implementation existed. Shared `colors` and `ui` were fixed dark objects; AppButton had a hardcoded purple background, AuthLayout had a hardcoded image overlay, navigation always used DarkTheme, App.tsx fixed status icons to light, and app config forced dark appearance. No new serious compulsory-feature failure was identified in this audit or the preserved automated checks. Those features and layouts are retained.
+
+Both modes now use one centralized typed palette/style architecture. Dark retains deep navy, purple and sky-blue; light uses soft lavender backgrounds, white cards, deep purple, dark cyan accents and readable slate text. Text over the auth photograph and primary-button text have dedicated contrast-safe tokens rather than blindly following the general text colour. There are no colour literals left in the application screen/component/navigator TSX files; palettes own the colour values. Existing spacing, radii, typography, astronomy images and layouts are retained.
+
+A 48-point ThemeToggle displays a sun in dark mode and moon in light mode, with switch semantics, checked/disabled state, a next-mode accessibility hint and pressed feedback. It is available alongside Logout in Home/Details/Favourites headers and in the shared Login/Register layout. It updates Redux immediately and keeps the selected mode through logout/account changes.
+
+### Files and dependencies
+
+Created:
+
+- `src/theme/colors.ts`: ThemeMode and strongly typed semantic palettes.
+- `src/theme/tokens.ts`: existing spacing/radius/typography, cached per-mode shared StyleSheets and getTheme.
+- `src/theme/themeSlice.ts`: pure mode/hydration/revision state, actions and typed selectors.
+- `src/theme/useTheme.ts`: one shared Redux selection hook returning mode, colours, isDark, ui and design tokens.
+- `src/theme/themeStorage.ts`: validated @orbit/theme reads/writes and bounded initial read.
+- `src/theme/themePersistence.ts`: listener middleware with serialized preference reads/writes and revision-aware save acknowledgements.
+- `src/components/ThemeToggle.tsx`, `src/components/ThemePersistence.tsx`: shared control, startup gate, visible storage error/retry UI and native/status-bar synchronization.
+- Tests: theme/themeSlice.test.ts, theme/themeStorage.test.ts, theme/themePersistence.test.ts and components/ThemeToggle.test.ts.
+
+Modified:
+
+- `src/theme/index.ts`: exports the single dynamic theme architecture; removes frozen dark colours/styles.
+- `src/store/store.ts`, `App.tsx`, `app.json`: theme reducer/listener, startup wrapper and automatic native appearance configuration.
+- Shared components: AppButton, AppInput, AuthLayout, FavouriteButton, LoadingScreen, LogoutButton and SpaceCard.
+- Auth LoginScreen/RegisterScreen; discovery HomeScreen/DetailsScreen, ArticleImage and ArticleState; FavouritesScreen and FavouritesStatus.
+- All six journal UI components: NoteEditor, PhotoAttachments, JournalPreview, JournalSection, JournalStatus and RetainedJournal.
+- Navigation RootNavigator, MainTabs, HomeStack and FavouritesStack.
+- Existing discovery component test (mocks the theme hook for its static element checks), FavouriteButton test (adds theme to its typed RootState fixture), README.md and AI_USAGE.md. Prior assertions remain intact.
+
+**No dependency was installed or upgraded.** Redux Toolkit, AsyncStorage, Feather, expo-status-bar and React Native Appearance already existed. The student's previous commits/settings remain unchanged.
+
+### State, styling and persistence architecture
+
+Theme state uses `ThemeMode = 'light' | 'dark'`, default dark, and pure toggleTheme/setTheme actions. UI changes are disabled until the first hydration finishes. The theme reducer joins auth, favourites, journal and spaceApi without removing or replacing their middleware. It does not handle auth actions, so this device-wide preference survives logout/account switching.
+
+useTheme selects only the mode string with the existing typed Redux hook. getTheme returns one of two cached theme objects/StyleSheets, so unrelated Redux updates do not create new palette/style objects. Components use those colours and ui styles, with style arrays for dynamic overrides. Local form inputs, unsaved notes and photo preview state remain local; theme changes do not intentionally remount screens or navigators.
+
+AsyncStorage stores a validated plain string `dark` or `light` at **@orbit/theme**. Missing/invalid values default safely to dark without automatically overwriting storage. A failed read produces visible retry feedback and allows app access using the current/default theme. The initial read has a five-second timeout so a stalled optional preference cannot permanently block authentication or compulsory features. Authentication tokens remain in SecureStore; account collections retain their existing storage keys.
+
+ThemePersistence shows a small startup preparation view until the first read resolves or fails, avoiding a complete dark application rendering before a saved light preference is known. The native launch/brief preparation view cannot be made identical to a not-yet-read preference, but the actual app screens render after restoration. Retrying later never closes the mounted application gate, so an optional storage retry does not discard navigation state or a journal draft.
+
+Listener middleware queues writes in dispatch order. Each job captures the selected mode and revision before awaiting storage. The UI changes immediately; a late success/failure cannot misreport a newer pending selection. Read/hydration actions never trigger an initial preference write. A failed write keeps the chosen UI mode active with a Retry saving theme action; retry saves the latest selection. Queue failure is caught so subsequent jobs can continue. Writes are not timed out and overtaken by later writes: a stalled write leaves the preference pending but does not block using the application.
+
+### Complete toggle and restart flows
+
+**Toggle:** ThemeToggle reads useTheme -> pressing dispatches toggleTheme -> the reducer changes the mode and revision -> subscribed components select the cached palette/styles -> the existing NavigationContainer receives its matching theme -> status icons and app-level native appearance update -> listener middleware captures and queues the mode -> AsyncStorage persists @orbit/theme -> the matching revision is acknowledged. Rapid presses remain ordered; failed persistence shows retry without undoing the selected colours.
+
+**Restart:** Redux initially has dark mode and an unhydrated state -> ThemePersistence requests hydration once -> middleware reads @orbit/theme -> storage validates light/dark, falling back to dark for missing/invalid data -> restoreTheme updates Redux without writing -> the application gate opens and auth/session flow starts in the restored theme. Read failure/timeout opens the gate with an error and safe fallback; users can retry or choose a new mode. User/account IDs are never part of the theme key.
+
+### Navigation, native UI and accessibility
+
+RootNavigator retains the single NavigationContainer and the existing typed auth/tab/native-stack routes. Its memoized theme starts from React Navigation DarkTheme or DefaultTheme (including fonts), then applies semantic navigation colours. Headers/titles/back icons, tab backgrounds/active/inactive icons and borders follow the current palette. Header ThemeToggle sits beside the existing Logout control.
+
+ThemePersistence renders expo-status-bar with light icons in dark mode and dark icons in light mode. React Native Appearance.setColorScheme applies the selected scheme at app level for supported native controls/dialogs/pickers; it does not change the phone's system preference. The override resets to auto when the root wrapper unmounts. App configuration no longer forces a single dark appearance. Form keyboard appearance/selection and Home's RefreshControl are themed explicitly. Photo preview Modal surfaces and missing-image placeholders use semantic tokens.
+
+Automated WCAG luminance checks verify at least **4.5:1** for normal text, muted text, labels, success/warning/error text on the intended background/surface/input/elevated tokens, and primary button text/background in both modes. ThemeToggle has a 48-point target. Native/third-party camera/gallery interfaces and Android gesture/three-button navigation appearance remain platform/Expo-Go dependent and require device review; no extra native navigation-bar dependency was added solely for cosmetic control. These checks are not a claim that every rendered screen has passed a full accessibility audit.
+
+### Beginner-friendly concepts in the code
+
+| Concept | Orbit example |
+| --- | --- |
+| Design tokens | spacing, radius and typography in tokens.ts keep existing layout values consistent. |
+| Semantic colours | colors.text, surface, error, buttonText and onImage describe a role instead of a fixed hex value in a screen. |
+| Redux theme slice | themeSlice.ts stores the shared mode and persistence status with pure actions/reducers. |
+| Global state | One mode controls auth, discovery, saved articles, journal and navigation. |
+| Custom hook | useTheme combines the typed mode selector with the cached theme lookup. |
+| Ternary operator | isDark ? 'sun' : 'moon' chooses the next-mode icon; status-bar style uses the same pattern. |
+| Dynamic styling | AppInput takes its background/text/border from the active palette at render time. |
+| Style arrays | [styles.text, { color: textColor }] combines stable layout with a semantic colour override. |
+| Re-rendering | A changed selected mode causes subscribed UI to render with the other palette; a note keystroke does not change theme state. |
+| Navigation themes | DarkTheme/DefaultTheme plus semantic overrides style the one NavigationContainer. |
+| StatusBar | expo-status-bar selects readable system icon colours from isDark. |
+| AsyncStorage | themeStorage stores the non-sensitive device preference as a short string. |
+| Hydration | Load/validate the saved preference before showing full application screens. |
+| Promise queue | Each preference job waits for the previous one to finish. |
+| Storage race | Without ordering, an older slow dark write could finish after a newer light write; the queue prevents it. |
+| Accessibility/contrast | Dark cyan on white and light cyan on navy are different semantic values chosen for readability, with computed contrast tests. |
+
+### University evaluation practice
+
+1. **Where is the theme stored while the app runs?** The theme reducer in the existing Redux store.
+2. **What are the possible modes?** The TypeScript union light or dark.
+3. **Why keep colour values centralized?** Each screen uses semantic roles and both palettes can be reviewed consistently.
+4. **What does useTheme return?** Mode, colours, isDark, cached ui styles and existing design tokens.
+5. **Does every screen keep its own mode?** No; all read the single global Redux mode.
+6. **What does the sun icon mean?** Dark is active and pressing it switches to light; light mode shows a moon.
+7. **Why retain white primary-button text in light mode?** The primary background remains dark purple and needs contrasting text.
+8. **Why not use general text colour over a photograph?** Light-mode dark text could disappear over dark imagery; onImage is dedicated to that role.
+9. **How does persistence work?** Listener middleware queues a captured mode and saves it with AsyncStorage.
+10. **What is the storage key?** @orbit/theme, shared by this installation rather than tied to an account.
+11. **Does logout reset the theme?** No; theme state and storage are independent of authentication actions.
+12. **Why wait for hydration?** To avoid initially overwriting or rendering over an existing saved light preference with default dark.
+13. **What if the saved value is missing or invalid?** Load dark safely and do not automatically write over storage.
+14. **What if reading storage fails?** Show feedback, allow app access, and provide retry; a five-second read timeout also permits fallback.
+15. **What if writing fails?** The chosen mode stays active and Retry saving theme is shown.
+16. **Why queue rapid toggles?** Earlier writes must not finish after newer choices and leave an incorrect saved preference.
+17. **Why keep revision numbers?** An old write result must not clear an error or pending state for a newer selection.
+18. **How is navigation themed?** The same NavigationContainer receives DarkTheme/DefaultTheme with palette overrides.
+19. **What changes in the status bar?** System icons become light on dark surfaces and dark on light surfaces.
+20. **Why cache shared StyleSheets?** Stable objects avoid recreating the same palette/style structures on unrelated updates.
+21. **How did you test accessibility?** Normal text/button token pairs pass computed 4.5:1 contrast checks; touch sizes and native rendering still need phone review.
+22. **Does Appearance change the whole phone?** No; the call applies an app-level override and is reset on root unmount.
+
+### Actual checks, limitations and Android checklist
+
+| Check | Actual result on 12 December 2026 |
+| --- | --- |
+| npm run typecheck | Passed |
+| npm run lint | Passed, no errors or warnings |
+| npm test -- --watch=false --runInBand | 21 suites, 143 tests passed; all 117 existing tests preserved |
+| npx expo-doctor | 20/20 checks passed |
+
+The 26 new tests cover default/hydrated modes, both toggle directions, setTheme, palette/style lookup, contrast pairs, storage validation/failure/timeout, initial overwrite prevention, ordered rapid toggles, fallback/retry, device-wide logout behavior, toggle accessibility/icons and contrasting primary/secondary buttons. Existing static component test assertions remain; one mocks the hook so it can inspect returned elements without mounting React. Tests mock native storage/hooks and do not establish physical UI, gestures, native controls, system-bar appearance or visual polish on a phone.
+
+No physical-device/emulator interaction, fresh live API/auth verification or Android production export was performed during this phase. Native launch screens and external camera/gallery UI can retain platform-controlled styling. In Expo Go, host/native appearance behavior may vary; custom builds need rebuilding for app-config changes. A successful UI change before persistence finishes is not a guarantee of survival if the process is immediately killed. Theme is a manual device preference, not a System/automatic mode option. No new theme dependencies or native folders were introduced.
+
+On the Android phone:
+
+- [ ] Launch without @orbit/theme; verify dark defaults, then switch with the sun and inspect immediate light colours.
+- [ ] Review Login/Register fields, placeholders, password controls, errors and keyboard in both modes.
+- [ ] Review Home cards, refresh indicator, Details, Favourites and all loading/error/empty states.
+- [ ] Verify headers, back icons, tabs, status icons and Android gesture/three-button area remain readable.
+- [ ] Create/edit a note, toggle theme without losing the draft, and review confirmation dialogs.
+- [ ] Open Camera/Gallery, photo thumbnails/preview and missing-photo controls in both modes.
+- [ ] Restart in light and dark modes after writes complete; confirm restoration.
+- [ ] Logout, inspect auth screens, switch accounts and verify the preference remains device-wide.
+- [ ] Toggle rapidly, wait for completion, restart and verify the final selection.
+- [ ] Simulate preference storage errors and test fallback/retry without blocking compulsory features.
+- [ ] Review large text, screen-reader switch labels, contrast and 48-point touch targets.
+- [ ] Regression-check auth, live API, favourites, notes and persistent photos.
+
+Remaining assignment work is device verification, review of the actual assignment rubric/PDF, genuine student review/corrections and required screenshots/report/submission evidence. No additional optional feature is planned by this phase.
+
+References reviewed: [SDK 58 StatusBar](https://docs.expo.dev/versions/v58.0.0/sdk/status-bar/), [React Navigation themes](https://reactnavigation.org/docs/themes/), [React Native Appearance](https://reactnative.dev/docs/appearance) and [Expo app appearance configuration](https://docs.expo.dev/versions/v58.0.0/config/app/).
+
+Theme feature commits: `192b5c6` (typed palettes and Redux/device persistence), `90b0344` (dynamic UI, toggles, navigation/status/native appearance), `ce36fcf` (26 new tests). The accompanying documentation commit records the implementation report and AI usage. No push was performed.
