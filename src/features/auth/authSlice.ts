@@ -29,7 +29,7 @@ const authSlice = createSlice({
 });
 
 export const { setAuthenticatedUser, clearAuthenticatedUser } = authSlice.actions;
-export const selectAuthUser = (state: RootState) => state.auth.user;
+export const selectAuthUser = (state: Pick<RootState, 'auth'>) => state.auth.user;
 // Derive status from the user instead of maintaining a second, possibly conflicting flag.
-export const selectIsAuthenticated = (state: RootState) => state.auth.user !== null;
+export const selectIsAuthenticated = (state: Pick<RootState, 'auth'>) => state.auth.user !== null;
 export default authSlice.reducer;
