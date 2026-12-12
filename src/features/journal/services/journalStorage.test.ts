@@ -52,3 +52,14 @@ test('read and write failures are surfaced and do not erase data', async () => {
   setItem.mockRejectedValue(new Error('full'));
   await expect(journalStorage.save(1, entries)).rejects.toThrow('Could not save');
 });
+
+test('a stalled native journal read reports a recoverable error rather than hiding the editor forever', async () => {
+  jest.useFakeTimers();
+  try {
+    getItem.mockReturnValueOnce(new Promise(() => {}));
+    const failure = expect(journalStorage.load(1)).rejects.toThrow('Could not read your personal journal');
+    await jest.advanceTimersByTimeAsync(10000);
+    await failure;
+    expect(setItem).not.toHaveBeenCalled();
+  } finally { jest.useRealTimers(); }
+});
