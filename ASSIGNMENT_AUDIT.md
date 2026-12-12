@@ -2,13 +2,13 @@
 
 Date: 12 December 2026. Assignment: IN3210 Assignment 2; Space & Science; Personal Notes & Photos.
 
-No assignment PDF was found among project files (excluding dependencies and Git internals). The actual rubric, marking breakdown, minimum test count, bonus rules, Git minimums and submission format are **UNVERIFIED**. No marks or grade are predicted. This checklist uses the supplied request; obtain the PDF before submission. Typed React Navigation was retained as explicitly requested; the general AGENTS.md preference for Expo Router differs from that request.
+The user supplied the actual assignment requirements and marking table in chat on 12 December 2026. That text is now the governing requirement source; a local PDF is still unavailable. Earlier rows reflect the expanded implementation request and are superseded where appropriate by the actual-rubric reconciliation below. No marks or grade are predicted. Expo and React Navigation are explicitly permitted, so no CLI or Router rewrite is needed.
 
 PASS means supported by an executed automated or HTTP check, within the evidence stated. PARTIAL means implementation exists but some required behavior remains untested. UNVERIFIED means unavailable evidence. Mocks never establish native-device correctness. Criterion labels below refer to prompt sections, not invented university marking categories.
 
 | Requirement / prompt criterion | Status | Source and verification evidence | Remaining limitation / manual check |
 | --- | --- | --- | --- |
-| Actual compulsory/domain/twist rubric, marks (§1) | UNVERIFIED | No project PDF found | Obtain and reconcile every rubric item |
+| Actual compulsory/domain/twist rubric, marks (§1) | PASS | Requirements/marking table supplied in chat; reconciliation below | Deadline/portal rules not supplied |
 | TypeScript, Expo, Redux Toolkit (§2,6) | PASS | package.json; src/store/store.ts; typecheck, Doctor, Android export | Device runtime still required |
 | Typed hooks, pure serializable reducers (§6) | PASS | store/hooks.ts; auth/favourites/notes/theme slices; reducer and integration tests | Redux Toolkit uses Immer draft updates |
 | Secure tokens excluded from Redux (§3,11) | PASS | authSlice whitelist tests; authSession tests; tokenStorage tests | Tokens exist transiently in API/session function memory |
@@ -42,7 +42,7 @@ PASS means supported by an executed automated or HTTP check, within the evidence
 | Dynamic headers/tabs/status bar/input/notes colours (§9) | PARTIAL | centralized palettes, useTheme, navigation and ThemePersistence inspected | Native status/navigation bars and large fonts manual |
 | Feather icons, labels, touch sizes, safe areas, keyboard layouts (§10) | PARTIAL | shared components/screens inspected; minimum shared controls 48–52 points | Full accessibility/layout audit requires devices |
 | HTTPS, secrets/logging, unsafe any, env/cache ignores (§11) | PARTIAL | source search; SecureStore-only token persistence; .gitignore hardened | Not a full historical secret scan or security penetration test |
-| Automated minimum test requirement (§12) | UNVERIFIED | Actual rubric unavailable; see TEST_REPORT.md for executed counts | Compare against university minimum |
+| Automated minimum test requirement (§12) | PASS | At least 3 meaningful tests required; 184 pass across 26 suites | Native services are mocked |
 | Meaningful mocks and regression tests (§12,14) | PASS | auth, API, favourites, notes, theme tests; rendered notes flow | Native modules remain mocked |
 | Typecheck/lint/Doctor/dependency check/Android bundle (§13) | PASS | Actual commands and limitations in TEST_REPORT.md | Export is not an APK/device installation |
 | README, AI attribution, audit/test/evaluation guides (§16–19) | PASS | README.md, AI_USAGE.md, ASSIGNMENT_AUDIT.md, TEST_REPORT.md, EVALUATION_GUIDE.md | Student must review and personalize required reflections |
@@ -51,7 +51,7 @@ PASS means supported by an executed automated or HTTP check, within the evidence
 
 Primary issues discovered: unchecked API response objects could reach Text/Image/FlatList; duplicated API IDs could produce duplicate keys; a detail response could carry the wrong identity; the notes test used raw React act rather than the environment-aware testing wrapper; README contained obsolete claims about pending implemented features; environment files/coverage/debug output needed broader ignore rules. Fixes preserve current UI and dependencies. Unused sampleDiscoveries.ts is not imported by production discovery; it was left untouched to avoid unrelated cleanup.
 
-Submission blockers: missing actual rubric and physical-device verification. Follow TEST_REPORT.md's checklist; an automated PASS must not be presented as physical-device verification. Data is locally account-separated, not encrypted personal-notes storage or cloud sync. Public DummyJSON users are demo identities, not a production privacy boundary.
+Submission blockers: phone verification, real screenshots, student-written Key decisions, actual narrated video and public links. The rubric is now known. Follow TEST_REPORT.md's checklist; automated PASS is not native-device verification. Personal content is account-separated local metadata, not encrypted/cloud-synced by Orbit. Public DummyJSON accounts are not a production privacy boundary.
 
 ## Notes and four-tab enhancement addendum
 
@@ -69,6 +69,31 @@ Current feature names, paths, state, action prefixes, route section and theme to
 | Conflicting old/new versions of the same article | PARTIAL | Fail-safe conflict error preserves both originals without overwriting newer content; explicit recovery/repair required, no in-app merge UI |
 | Physical migration/persistence/camera/permission/layout | UNVERIFIED | Native services mocked; manual checklist in TEST_REPORT.md |
 | APOD, space facts, extra animation | UNVERIFIED | Optional features deliberately skipped to prioritize compulsory content and reliability; not claimed implemented |
-| Actual assignment marking, minimum tests, bonus/submission rules | UNVERIFIED | PDF still unavailable; product enhancements do not establish rubric compliance |
+| Actual marking, minimum tests, bonus/submission rules | PARTIAL | Supplied text reconciled below; three-test minimum met | Screenshots, own-word decisions, video/public access pending |
 
 Fresh results: 26 suites / 184 tests, zero failures; typecheck/lint passed; Doctor 20/20; dependency compatibility passed. Coverage is for exercised files, detailed in TEST_REPORT.md. No dependencies or new image assets were installed. Record actual device outcomes before submission.
+
+## Reconciliation with the supplied assignment requirements
+
+Source: actual assignment text pasted by the user, 12 December 2026. These are the supplied criterion weights, **not scores awarded to Orbit**. PASS is bounded by its evidence; PARTIAL means work/verification remains; FAIL means a required deliverable is absent. No grade is predicted.
+
+| Actual criterion | Maximum marks | Status | Evidence / outstanding work |
+| --- | ---: | --- | --- |
+| Authentication & validation, including secure token storage | 15 | PARTIAL | DummyJSON, custom validation, simulated registration disclosure, SecureStore-only persisted token, name in Home/Profile and secure logout; service/live HTTP checks exist. Native session/restart/form checks pending |
+| Navigation: auth flow, typed params | 10 | PASS | Separate auth tree, required Home/Favourites tabs, typed Home→Details, ID params and mounted navigator tests. Device back gestures still manual |
+| API integration & data display: loading/error/empty | 15 | PASS | Real Spaceflight News list/detail, cards, retry/empty/error/fallback, ID-only independent Details fetch and favourite toggle; automated/HTTP evidence. Native image decoding/layout pending |
+| State management & persistence | 15 | PARTIAL | Redux Toolkit, RTK Query and thunks; README explains choices; account-scoped AsyncStorage, queues/migration tested. Physical persistence checks pending |
+| Personal Notes & Photos twist | 10 | PARTIAL | Short text and camera/gallery photo attachment, Details display, edit/removal, app-owned persistence and denied/cancel/error branches tested with native mocks. Actual camera/gallery/restart unverified |
+| UI/UX & responsiveness | 10 | PARTIAL | Theme tokens, Feather, 48–52 point shared controls, safe areas/keyboard layouts. Real screen sizes, font scaling and TalkBack pending |
+| Code quality & best practices: TypeScript, structure, lint, tests | 15 | PASS | Feature folders, separated UI/state/services, typecheck/lint passed, 184 meaningful tests exceeds minimum 3. No coverage threshold specified |
+| Git history, README & Key decisions | 5 | PARTIAL | Feature commits preserved; setup/architecture/state choice/Key decisions present. Genuine screenshots, student's own-word decisions and public access pending |
+| Demo video: app flow + technical walkthrough | 5 | FAIL | Corrected ≤3-minute script: about 1 minute flow and 2 minutes narrated code/technical explanation. Actual video not recorded/uploaded/access-verified |
+| **Total** | **100** | **Not scored** | No predicted grade |
+
+**Bonus: up to +5 total, choose one listed option.** Remembered dark mode and RNTL component tests beyond the three-test minimum are implemented. Do not assume additive +5 awards. No Reanimated interaction is necessary; remembered theme still needs native demonstration.
+
+The selected public API is Spaceflight News, one of the listed domain API options. The supplied core text does not separately require both that API and NASA APOD, so adding APOD is not treated as compulsory. Expo and React Navigation are allowed.
+
+Required deliverables: public GitHub source repository; README with setup, Login/Home/Details/Favourites/twist screenshots, architecture, state choice and at least three Key decisions in the student's own words; AI_USAGE with an actual change/correction and reason; narrated ≤3-minute two-part video. Release APK on a GitHub release is optional. No mandatory AAB, numerical commit minimum, coverage threshold, deadline or portal is specified in the supplied text. Feature-based history across the assignment period matters; never fabricate/backdate commits.
+
+AI_USAGE documents the real student instruction to replace the prior AI feature naming with Notes and preserve existing data during migration. This is a student-directed change implemented with AI, not a claimed manually typed student fix or personally performed test. The student must review/explain it honestly and rewrite the three README decision drafts in their own words. No experience or device result is invented.

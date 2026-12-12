@@ -144,9 +144,9 @@ No application screenshots are supplied yet. The filenames below are planned des
 
 After copying the genuine files here, replace this pending section with a two-column table of images (Authentication, Discovery, Favourites & Notes, Photos & Theme), using relative paths and descriptive alt text. Embed only files that exist. Portrait captures should retain their aspect ratio. Screen capture after relaunch is useful additional persistence evidence if the rubric requests it.
 
-## Three technical design decisions — personal review required
+## Key decisions
 
-These explanations describe observed implementation choices. Review the code and rewrite them in your own words before submission; they do not claim that you personally made each choice.
+**Student wording required before submission.** The assignment requires at least three decisions in your own words. These drafts describe observed implementation choices; review the code and rewrite them yourself. They do not claim that you personally made each choice.
 
 1. **Separate secure session services from Redux profile state.** SecureStore owns the persisted access token; actions/reducers whitelist public profile fields. Benefit: shared UI state stays serializable and credentials stay out of Redux. Trade-off: cold start requires remote session verification and expired sessions require login because refresh is not implemented. Understand `authSession.ts`, `authSlice.ts` and `RootNavigator.tsx`.
 2. **Use RTK Query for server data and typed ID-based navigation.** Details fetches by route ID and can fall back to saved metadata. Benefit: centralized request/cache/error handling and small route params. Trade-off: live content depends on the external API; runtime validation and saved-data fallbacks still need explicit code. Understand `spaceAPI.ts`, `navigation/types.ts` and `DetailsScreen.tsx`.
@@ -170,11 +170,13 @@ Mocked unit/integration tests cover validation, secure session contracts, reduce
 
 ## Limitations and submission
 
-The assignment PDF was unavailable. Actual rubric/minimum tests/bonus criteria/submission format remain unverified. [ASSIGNMENT_AUDIT.md](ASSIGNMENT_AUDIT.md) records each assessed requirement. [EVALUATION_GUIDE.md](EVALUATION_GUIDE.md) provides source references, architecture, 50 questions and 12 live coding exercises. [AI_USAGE.md](AI_USAGE.md) records AI assistance.
+The actual assignment requirements and marking table were supplied in chat on 12 December 2026. The minimum is three meaningful tests; the latest suite has 184 passing tests. Remembered dark mode and additional RNTL component tests match listed bonus options, with up to +5 total bonus marks, not +5 per option; no award or grade is guaranteed. [ASSIGNMENT_AUDIT.md](ASSIGNMENT_AUDIT.md) maps the 100-mark rubric to evidence. [EVALUATION_GUIDE.md](EVALUATION_GUIDE.md) provides 65 questions and 17 exercises. [AI_USAGE.md](AI_USAGE.md) records assistance and the evidenced student-directed Notes naming change.
 
 No physical device/emulator tests were performed in this audit. Camera/gallery permissions, native storage after a full restart, gestures, accessibility, small screens and keyboard layout must be checked manually. Export verifies bundling, not an installed APK. No signed APK/AAB was produced. SecureStore authentication is native-focused; browser login is unsupported. Expired sessions require login; token refresh is not implemented. Personal content is local, not cloud-synced or encrypted by this app. Public demo identities are not suitable production privacy boundaries. Hung native writes can stall persistence queues; visible failures should be resolved before closing the app. Unsupported image formats are rejected rather than silently transcoded.
 
-Before submitting: obtain the PDF; run the complete device checklist; capture required screenshots/demo evidence; write your own reflections; review AI disclosure; prepare any rubric-required signed build/archive/video and submit through the required channel. No remote push is automatic.
+Required deliverables: a public GitHub repository containing source, README setup/screenshots/architecture/state-management choice/Key decisions, AI_USAGE with an actual correction/change case, and a narrated video of at most three minutes: about one minute app flow and two minutes code walkthrough/technical explanation. Required screenshot subjects are Login, Home, Details, Favourites and the Personal Notes & Photos twist. A release APK attached to a GitHub release is optional.
+
+Before submitting: complete phone checks, add genuine screenshots, rewrite at least three Key decisions in your own words, review AI attribution/correction wording, record the two-part video and verify public repository/video access. Confirm the unspecified deadline, portal and any file-naming/link rules in the LMS. No remote push is automatic.
 
 Use [DEMO_SCRIPT.md](DEMO_SCRIPT.md) for the narrated demonstration (under three minutes) and [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md) for the ordered final submission steps and unverified links.
 
